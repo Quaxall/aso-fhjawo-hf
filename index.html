@@ -237,9 +237,8 @@
         </div>
 
         <div class="glass-surface p-1 rounded-2xl flex items-center justify-between sm:justify-center gap-1 shrink-0">
-          <button type="button" data-filter="all" class="filter-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/20 text-white shadow-sm transition cursor-pointer">Tümü</button>
-          <button type="button" data-filter="tyt" class="filter-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/65 hover:text-white transition cursor-pointer">TYT</button>
-          <button type="button" data-filter="ayt" class="filter-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/65 hover:text-white transition cursor-pointer">AYT</button>
+          <button type="button" data-filter="tyt" class="filter-tab flex-1 sm:flex-initial px-5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/20 text-white shadow-sm transition cursor-pointer">TYT</button>
+          <button type="button" data-filter="ayt" class="filter-tab flex-1 sm:flex-initial px-5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/65 hover:text-white transition cursor-pointer">AYT</button>
         </div>
       </div>
 
@@ -619,7 +618,7 @@
       items: cloneItems(DEFAULT_ITEMS),
       theme: "petrol",
       city: "İstanbul",
-      filterTab: "all",
+      filterTab: "tyt",
       searchQuery: "",
       expandedView: false,
       editMode: false,
@@ -1157,7 +1156,7 @@
     }
 
     /* --------------------------------------------------------------------------
-       6. VERİ SORGULAMA & DÜZELTİLMİŞ KATEGORİ FİLTRELEMESİ
+       6. VERİ SORGULAMA & TYT / AYT KATEGORİ FİLTRELEMESİ
        -------------------------------------------------------------------------- */
     function getRootItems() {
       return state.items
@@ -1179,25 +1178,13 @@
       };
     }
 
-    function matchesFilter(item, children = []) {
-      if (state.filterTab === "all") return true;
+    function matchesFilter(item) {
       const { isTyt, isAyt } = getCategoryTags(item.title);
-
-      if (item.folder) {
-        // Klasör başlığında TYT veya AYT belirtilmişse sadece kendi sekmesinde görünür
-        if (isTyt || isAyt) {
-          return state.filterTab === "tyt" ? isTyt : isAyt;
-        }
-        return children.some((c) => {
-          const childTags = getCategoryTags(c.title);
-          return state.filterTab === "tyt" ? childTags.isTyt : childTags.isAyt;
-        });
+      // Hem TYT hem AYT içerenler (ör. TYT-AYT Mat Tekrar) veya ikisini de içermeyen ortak dersler (Dil Bilgisi, Geometri) her iki sekmede de görünür
+      if ((isTyt && isAyt) || (!isTyt && !isAyt)) {
+        return true;
       }
-
-      if (isTyt || isAyt) {
-        return state.filterTab === "tyt" ? isTyt : isAyt;
-      }
-      return false;
+      return state.filterTab === "tyt" ? isTyt : isAyt;
     }
 
     function matchesSearch(item, children = []) {
@@ -1226,14 +1213,14 @@
 
       const filteredRoots = rootItems.filter((item) => {
         const children = item.folder ? getChildren(item.id) : [];
-        return matchesFilter(item, children) && matchesSearch(item, children);
+        return matchesFilter(item) && matchesSearch(item, children);
       });
 
       if (filteredRoots.length === 0) {
         container.innerHTML = `
           <div class="glass-surface rounded-3xl p-7 text-center max-w-sm mx-auto flex flex-col items-center gap-2">
             <p class="text-sm font-semibold">Sonuç bulunamadı</p>
-            <p class="text-xs text-white/60">Aramayı temizleyebilir veya "Tümü" sekmesine geçebilirsiniz.</p>
+            <p class="text-xs text-white/60">Aramayı temizleyebilir veya diğer sekmeye (TYT / AYT) bakabilirsiniz.</p>
           </div>
         `;
         return;
@@ -1324,7 +1311,7 @@
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                 </div>
                 <div>
-                  <h2 class="text-sm sm:text-base font-semibold">Tekil Listeler</h2>
+                  <h2 class="text-sm sm:text-base font-semibold">Ortak &amp; Tekil Listeler</h2>
                   <p class="text-[11px] text-white/55">${standaloneLinks.length} bağlantı</p>
                 </div>
               </div>
@@ -1755,7 +1742,7 @@
           state.filterTab = tab.dataset.filter;
           document.querySelectorAll(".filter-tab").forEach((t) => {
             const active = t === tab;
-            t.className = `filter-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            t.className = `filter-tab flex-1 sm:flex-initial px-5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
               active ? "bg-white/20 text-white shadow-sm" : "text-white/65 hover:text-white"
             }`;
           });
