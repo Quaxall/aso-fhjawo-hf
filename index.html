@@ -2,7 +2,9 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="meta-theme-color" name="theme-color" content="#0a0b0e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>YKS Çalışma Merkezi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -144,6 +146,11 @@
       display: none;
     }
 
+    html {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-page);
@@ -153,9 +160,27 @@
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
       transition: background-color 0.28s ease, color 0.25s ease;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 639px) {
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
     }
 
     .t-main { color: var(--text-main); }
@@ -294,15 +319,46 @@
     .folder-grid {
       display: grid;
       width: 100%;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+
+    @media (min-width: 640px) {
+      .folder-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 0.75rem;
+      }
     }
 
     .links-grid {
       display: grid;
       width: 100%;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.625rem;
+    }
+
+    @media (min-width: 540px) {
+      .links-grid {
+        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .modal-sheet {
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        padding-bottom: 1.25rem;
+      }
     }
 
     .video-card {
@@ -365,19 +421,19 @@
 </head>
 <body data-theme="komur" class="antialiased">
 
-  <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex flex-col gap-7 min-h-[100dvh]">
+  <div class="w-full max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-7 flex flex-col gap-5 sm:gap-7 min-h-[100dvh]">
 
     <!-- 1. MİNİMAL ÜST ARAÇ ÇUBUĞU -->
-    <nav class="w-full flex flex-wrap items-center justify-between gap-2.5">
+    <nav class="w-full flex flex-wrap items-center justify-between gap-2">
       <!-- Sol: Senkron Durumu & Yenile -->
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
         <button id="btn-open-sync" type="button" title="GitHub Senkronizasyon Ayarları"
-          class="minimal-pill px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 cursor-pointer">
-          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="sync-text">Kontrol ediliyor...</span>
+          class="minimal-pill px-3 py-2 sm:py-1.5 rounded-full text-xs font-medium flex items-center gap-2 cursor-pointer max-w-[160px] sm:max-w-none">
+          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <span id="sync-text" class="truncate">Kontrol ediliyor...</span>
         </button>
         <button id="btn-force-pull" type="button" title="GitHub'dan şimdi yenile"
-          class="minimal-pill w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          class="minimal-pill w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0">
           <svg id="icon-refresh" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"></polyline>
             <polyline points="1 20 1 14 7 14"></polyline>
@@ -389,8 +445,8 @@
       <!-- Sağ: Kompakt Kontrol Butonları -->
       <div class="flex items-center gap-1.5">
         <button id="btn-toggle-view" type="button" title="Klasör veya Açık Liste Görünümü"
-          class="minimal-pill px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          class="minimal-pill px-3 py-2 sm:py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
@@ -400,8 +456,8 @@
         </button>
 
         <button id="btn-toggle-edit" type="button" title="Klasör ve Hoca Ekle/Düzenle"
-          class="minimal-pill px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          class="minimal-pill px-3 py-2 sm:py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 20h9"></path>
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
           </svg>
@@ -409,7 +465,7 @@
         </button>
 
         <button id="btn-open-settings" type="button" title="Tema, YouTube API ve Yedekleme Ayarları"
-          class="minimal-pill w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          class="minimal-pill w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -419,8 +475,8 @@
     </nav>
 
     <!-- 2. SADE SAAT, TARİH & ARAMA ALANI -->
-    <header class="w-full max-w-2xl mx-auto flex flex-col items-center text-center gap-3.5 pt-2 sm:pt-5">
-      <div id="clock-main" class="text-5xl sm:text-6xl font-light tracking-tight tabular-nums t-main select-none">
+    <header class="w-full max-w-2xl mx-auto flex flex-col items-center text-center gap-3 pt-1 sm:pt-4">
+      <div id="clock-main" class="text-4xl sm:text-5xl md:text-6xl font-light tracking-tight tabular-nums t-main select-none">
         --:--
       </div>
 
@@ -455,10 +511,10 @@
           </button>
         </div>
 
-        <div class="minimal-surface p-1 rounded-xl flex items-center justify-between sm:justify-center gap-1 shrink-0">
-          <button type="button" data-filter="tyt" class="filter-tab is-active flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">TYT</button>
-          <button type="button" data-filter="ayt" class="filter-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">AYT</button>
-          <button type="button" data-filter="modules" class="filter-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">Modüller</button>
+        <div class="minimal-surface p-1 rounded-xl grid grid-cols-3 sm:flex items-center justify-center gap-1 shrink-0">
+          <button type="button" data-filter="tyt" class="filter-tab is-active px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">TYT</button>
+          <button type="button" data-filter="ayt" class="filter-tab px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">AYT</button>
+          <button type="button" data-filter="modules" class="filter-tab px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">Modüller</button>
         </div>
       </div>
 
@@ -513,8 +569,9 @@
   <!-- ==========================================================================
        MODAL 1: KLASÖR İÇERİĞİ PENCERESİ
        ========================================================================== -->
-  <div id="folder-modal" class="hidden fixed inset-0 z-40 minimal-modal-overlay flex items-end sm:items-center justify-center p-3 sm:p-5">
-    <div class="minimal-modal w-full max-w-2xl rounded-2xl p-5 sm:p-6 flex flex-col gap-4 max-h-[85dvh]">
+  <div id="folder-modal" class="hidden fixed inset-0 z-40 minimal-modal-overlay flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="minimal-modal modal-sheet w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-4 sm:p-6 flex flex-col gap-4 max-h-[88dvh] sm:max-h-[85dvh]">
+      <div class="w-10 h-1 rounded-full mx-auto -mt-1 mb-0.5 sm:hidden" style="background: var(--border-hover);"></div>
       <div class="flex items-center justify-between gap-3 border-b pb-3.5" style="border-color: var(--border);">
         <div class="flex items-center gap-3 min-w-0">
           <div id="folder-modal-icon" class="minimal-chip w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
@@ -524,16 +581,16 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-folder-add-link" type="button" class="minimal-btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+          <button id="btn-folder-add-link" type="button" class="minimal-btn-ghost px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium cursor-pointer">
             + Hoca Ekle
           </button>
-          <button id="btn-close-folder" type="button" title="Kapat (ESC)" class="minimal-btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer">
+          <button id="btn-close-folder" type="button" title="Kapat (ESC)" class="minimal-btn-ghost w-9 h-9 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer">
             ✕
           </button>
         </div>
       </div>
 
-      <div id="folder-links-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 py-1">
+      <div id="folder-links-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain pr-1 py-1">
         <!-- JS ile doldurulur -->
       </div>
     </div>
@@ -542,12 +599,13 @@
   <!-- ==========================================================================
        MODAL 1B: OYNATMA LİSTESİ MODÜLÜ (KAPAKLAR, BAŞLIKLAR & İZLEME TAKİBİ)
        ========================================================================== -->
-  <div id="playlist-modal" class="hidden fixed inset-0 z-50 minimal-modal-overlay flex items-end sm:items-center justify-center p-2 sm:p-5">
-    <div class="minimal-modal w-full max-w-4xl rounded-2xl p-4 sm:p-6 flex flex-col gap-4 h-[92dvh] sm:h-auto sm:max-h-[90dvh]">
+  <div id="playlist-modal" class="hidden fixed inset-0 z-50 minimal-modal-overlay flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6">
+    <div class="minimal-modal modal-sheet w-full sm:max-w-3xl lg:max-w-4xl rounded-t-2xl sm:rounded-2xl p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 h-[92dvh] sm:h-[88dvh]">
+      <div class="w-10 h-1 rounded-full mx-auto -mt-1 mb-0.5 sm:hidden shrink-0" style="background: var(--border-hover);"></div>
       <!-- Üst Başlık & Kontroller -->
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-3.5" style="border-color: var(--border);">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <div id="playlist-modal-icon" class="minimal-chip w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+      <div class="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3 border-b pb-3" style="border-color: var(--border);">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+          <div id="playlist-modal-icon" class="minimal-chip w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 id="playlist-modal-title" class="text-base sm:text-lg font-semibold capitalize truncate t-main">Oynatma Listesi</h2>
@@ -559,33 +617,34 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <a id="playlist-open-yt" href="#" target="_blank" rel="noopener noreferrer"
-            class="minimal-btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
-            <span>YouTube'da Aç</span>
+            class="minimal-btn-ghost px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+            <span class="hidden min-[400px]:inline">YouTube'da Aç</span>
+            <span class="min-[400px]:hidden">YT</span>
             <span>↗</span>
           </a>
           <button id="btn-playlist-refresh" type="button" title="Videoları YouTube'dan yeniden çek"
-            class="minimal-btn-ghost px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+            class="minimal-btn-ghost px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
             <svg id="icon-playlist-refresh" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="23 4 23 10 17 10"></polyline>
               <polyline points="1 20 1 14 7 14"></polyline>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
             </svg>
-            <span class="hidden sm:inline">Yenile</span>
+            <span class="hidden md:inline">Yenile</span>
           </button>
           <button id="btn-close-playlist" type="button" title="Kapat (ESC)"
-            class="minimal-btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer">
+            class="minimal-btn-ghost w-9 h-9 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer">
             ✕
           </button>
         </div>
       </div>
 
       <!-- Aynı Klasördeki Diğer Hocalar (Hızlı Geçiş) -->
-      <div id="playlist-siblings-bar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div id="playlist-siblings-bar" class="hidden no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 shrink-0">
         <!-- JS ile doldurulur -->
       </div>
 
       <!-- İlerleme Çubuğu & Video Filtreleri -->
-      <div class="flex flex-col gap-2.5">
+      <div class="flex flex-col gap-2 shrink-0">
         <div class="flex items-center justify-between gap-3 text-xs">
           <span id="playlist-progress-text" class="font-medium t-main tabular-nums">0 / 0 izlendi</span>
           <span id="playlist-progress-pct" class="t-muted tabular-nums">%0</span>
@@ -594,25 +653,25 @@
           <div id="playlist-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-2 flex-1 min-w-[180px]">
-            <div class="relative flex-1 max-w-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <div class="relative flex-1 sm:max-w-xs">
               <svg class="w-3.5 h-3.5 t-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
               <input id="playlist-search-input" type="text" placeholder="Videolarda ara..."
-                class="minimal-input w-full rounded-lg pl-8 pr-3 py-1.5 text-xs" />
+                class="minimal-input w-full rounded-lg pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
             </div>
 
             <div class="minimal-surface p-0.5 rounded-lg flex items-center gap-0.5 shrink-0">
-              <button type="button" data-pl-filter="all" class="filter-tab is-active px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer">Tümü</button>
-              <button type="button" data-pl-filter="unwatched" class="filter-tab px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer">Kalan</button>
-              <button type="button" data-pl-filter="watched" class="filter-tab px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer">İzlenen</button>
+              <button type="button" data-pl-filter="all" class="filter-tab is-active px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-medium cursor-pointer">Tümü</button>
+              <button type="button" data-pl-filter="unwatched" class="filter-tab px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-medium cursor-pointer">Kalan</button>
+              <button type="button" data-pl-filter="watched" class="filter-tab px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-medium cursor-pointer">İzlenen</button>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
             <button id="btn-toggle-automark" type="button" title="Videoyu YouTube'da açınca otomatik izlendi say"
               class="minimal-pill px-2.5 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1.5 cursor-pointer">
               <span id="automark-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
@@ -627,7 +686,7 @@
       </div>
 
       <!-- Manuel Video / Toplu Link Ekleme Paneli -->
-      <form id="playlist-manual-form" class="hidden minimal-surface rounded-xl p-3.5 flex flex-col gap-2.5">
+      <form id="playlist-manual-form" class="hidden minimal-surface rounded-xl p-3.5 flex flex-col gap-2.5 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-medium t-main">Video Linki veya Toplu Liste Ekle</span>
           <button id="btn-close-manual-add" type="button" class="text-xs t-muted hover:t-main cursor-pointer">Kapat</button>
@@ -636,12 +695,12 @@
           class="minimal-input w-full rounded-lg px-3 py-2 text-xs resize-y"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] t-subtle">Başlık yazmazsanız YouTube'dan otomatik çekilir.</span>
-          <button type="submit" class="minimal-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Listeye Ekle</button>
+          <button type="submit" class="minimal-btn-primary px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Listeye Ekle</button>
         </div>
       </form>
 
       <!-- Videolar Izgarası -->
-      <div id="playlist-videos-body" class="flex-1 overflow-y-auto pr-1 py-1">
+      <div id="playlist-videos-body" class="flex-1 overflow-y-auto overscroll-contain pr-0.5 sm:pr-1 py-1">
         <!-- JS ile doldurulur -->
       </div>
     </div>
@@ -650,8 +709,8 @@
   <!-- ==========================================================================
        MODAL 2: ÖĞE EKLEME / DÜZENLEME PENCERESİ
        ========================================================================== -->
-  <div id="editor-modal" class="hidden fixed inset-0 z-[60] minimal-modal-overlay flex items-end sm:items-center justify-center p-3 sm:p-4">
-    <form id="editor-form" class="minimal-modal w-full max-w-md rounded-2xl p-5 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
+  <div id="editor-modal" class="hidden fixed inset-0 z-[60] minimal-modal-overlay flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form id="editor-form" class="minimal-modal modal-sheet w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overscroll-contain">
       <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
         <h3 id="editor-modal-title" class="text-base font-semibold t-main">Yeni Hoca / Bağlantı Ekle</h3>
         <button id="btn-close-editor" type="button" class="minimal-btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer">✕</button>
@@ -696,8 +755,8 @@
   <!-- ==========================================================================
        MODAL 3: GİTHUB SENKRONİZASYON PENCERESİ
        ========================================================================== -->
-  <div id="sync-modal" class="hidden fixed inset-0 z-[60] minimal-modal-overlay flex items-end sm:items-center justify-center p-3 sm:p-4">
-    <div class="minimal-modal w-full max-w-lg rounded-2xl p-5 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
+  <div id="sync-modal" class="hidden fixed inset-0 z-[60] minimal-modal-overlay flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="minimal-modal modal-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overscroll-contain">
       <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
         <div>
           <h3 class="text-base font-semibold t-main">GitHub Senkronizasyonu</h3>
@@ -764,8 +823,8 @@
   <!-- ==========================================================================
        MODAL 4: AYARLAR, TEMA, YOUTUBE API & JSON YEDEKLEME PENCERESİ
        ========================================================================== -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-[60] minimal-modal-overlay flex items-end sm:items-center justify-center p-3 sm:p-4">
-    <div class="minimal-modal w-full max-w-lg rounded-2xl p-5 flex flex-col gap-5 max-h-[90dvh] overflow-y-auto">
+  <div id="settings-modal" class="hidden fixed inset-0 z-[60] minimal-modal-overlay flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="minimal-modal modal-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 flex flex-col gap-5 max-h-[90dvh] overflow-y-auto overscroll-contain">
       <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
         <h3 class="text-base font-semibold t-main">Görünüm ve Ayarlar</h3>
         <button id="btn-close-settings" type="button" class="minimal-btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer">✕</button>
@@ -864,8 +923,8 @@
   <!-- ==========================================================================
        MODAL 5: SİLME ONAY PENCERESİ
        ========================================================================== -->
-  <div id="delete-modal" class="hidden fixed inset-0 z-[70] minimal-modal-overlay flex items-end sm:items-center justify-center p-3 sm:p-4">
-    <div class="minimal-modal w-full max-w-sm rounded-2xl p-5 flex flex-col gap-4">
+  <div id="delete-modal" class="hidden fixed inset-0 z-[70] minimal-modal-overlay flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="minimal-modal modal-sheet w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-5 flex flex-col gap-4">
       <h3 class="text-base font-semibold t-main">Öğeyi Sil</h3>
       <p id="delete-modal-text" class="text-xs sm:text-sm t-muted leading-relaxed">Bu öğeyi silmek istediğinize emin misiniz?</p>
       <div class="flex items-center justify-end gap-2">
@@ -2048,15 +2107,24 @@
        -------------------------------------------------------------------------- */
     function renderEditControls(id, index, total, compact = true) {
       if (!state.editMode) return "";
-      const btnSize = compact ? "w-6 h-6 text-[11px]" : "w-7 h-7 text-xs";
+      const btnSize = compact ? "w-8 h-8 sm:w-6 sm:h-6 text-xs sm:text-[11px]" : "w-8 h-8 sm:w-7 sm:h-7 text-xs";
       return `
         <div class="flex items-center gap-1 shrink-0">
           ${index > 0 ? `<button type="button" data-action="move-up" data-id="${id}" title="Yukarı / Sola taşı" class="minimal-btn-ghost ${btnSize} rounded-lg flex items-center justify-center cursor-pointer">‹</button>` : ""}
           ${index < total - 1 ? `<button type="button" data-action="move-down" data-id="${id}" title="Aşağı / Sağa taşı" class="minimal-btn-ghost ${btnSize} rounded-lg flex items-center justify-center cursor-pointer">›</button>` : ""}
           <button type="button" data-action="edit-item" data-id="${id}" title="Düzenle" class="minimal-btn-ghost ${btnSize} rounded-lg flex items-center justify-center cursor-pointer">✎</button>
-          <button type="button" data-action="delete-item" data-id="${id}" title="Sil" class="w-6 h-6 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] flex items-center justify-center cursor-pointer">✕</button>
+          <button type="button" data-action="delete-item" data-id="${id}" title="Sil" class="${btnSize} rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 flex items-center justify-center cursor-pointer">✕</button>
         </div>
       `;
+    }
+
+    function syncBodyScrollLock() {
+      const modalIds = ["folder-modal", "playlist-modal", "editor-modal", "sync-modal", "settings-modal", "delete-modal"];
+      const anyOpen = modalIds.some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains("hidden");
+      });
+      document.body.style.overflow = anyOpen ? "hidden" : "";
     }
 
     function renderResumeBar() {
@@ -2362,7 +2430,7 @@
       const visual = getSubjectVisual(folder.title);
       const fProg = getFolderProgress(folder.id);
       const card = document.createElement("div");
-      card.className = "minimal-card group relative flex flex-col justify-between gap-3.5 p-4 select-none";
+      card.className = "minimal-card group relative flex flex-col justify-between gap-2.5 sm:gap-3.5 p-3.5 sm:p-4 select-none";
 
       const previewText = children.length > 0
         ? children.map((c) => c.title).slice(0, 3).join(" · ")
@@ -2403,7 +2471,7 @@
       const visual = getSubjectVisual(link.title);
       const prog = getLinkProgress(link);
       const card = document.createElement("div");
-      card.className = "minimal-card group relative flex flex-col justify-between gap-3.5 p-4 select-none";
+      card.className = "minimal-card group relative flex flex-col justify-between gap-2.5 sm:gap-3.5 p-3.5 sm:p-4 select-none";
 
       const subText = prog.loaded
         ? `${prog.watched} / ${prog.total} video izlendi`
@@ -2417,7 +2485,7 @@
           ${state.editMode
             ? `<div class="relative z-20">${renderEditControls(link.id, index, total, true)}</div>`
             : `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="Doğrudan YouTube'da Aç"
-                class="relative z-20 w-7 h-7 rounded-lg minimal-pill flex items-center justify-center text-xs t-subtle hover:t-main">↗</a>`
+                class="relative z-20 w-8 h-8 sm:w-7 sm:h-7 rounded-lg minimal-pill flex items-center justify-center text-xs t-subtle hover:t-main">↗</a>`
           }
         </div>
         <button type="button" data-action="open-playlist" data-id="${link.id}"
@@ -2462,7 +2530,7 @@
             : `<div class="flex items-center gap-1.5 shrink-0">
                 ${rightStat}
                 <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="Doğrudan YouTube'da Aç"
-                  class="relative z-20 w-7 h-7 rounded-lg minimal-pill flex items-center justify-center text-xs">↗</a>
+                  class="relative z-20 w-8 h-8 sm:w-7 sm:h-7 rounded-lg minimal-pill flex items-center justify-center text-xs">↗</a>
               </div>`
           }
         </div>
@@ -2490,11 +2558,13 @@
       document.getElementById("folder-modal-title").textContent = folder.title;
       renderFolderModalLinks();
       document.getElementById("folder-modal").classList.remove("hidden");
+      syncBodyScrollLock();
     }
 
     function closeFolderModal() {
       state.openFolderId = null;
       document.getElementById("folder-modal").classList.add("hidden");
+      syncBodyScrollLock();
     }
 
     function renderFolderModalLinks() {
@@ -2543,6 +2613,7 @@
 
       renderPlaylistModal();
       document.getElementById("playlist-modal").classList.remove("hidden");
+      syncBodyScrollLock();
       renderResumeBar();
       saveLocalCache();
 
@@ -2560,6 +2631,7 @@
       state.playlistLoading = false;
       state.playlistError = "";
       document.getElementById("playlist-modal").classList.add("hidden");
+      syncBodyScrollLock();
     }
 
     async function loadPlaylistVideos(link, force = false) {
@@ -2743,56 +2815,57 @@
       }
 
       const grid = document.createElement("div");
-      grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3";
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3";
 
       visibleVideos.forEach((v) => {
         const isWatched = Boolean(state.watched[v.id]);
         const isLastPlayed = lastVidId === v.id;
         const ytUrl = buildYouTubeVideoUrl(v.id, listId);
         const card = document.createElement("div");
-        card.className = `video-card flex flex-col justify-between ${isWatched ? "is-watched" : ""}`;
+        card.className = `video-card flex flex-row sm:flex-col justify-between ${isWatched ? "is-watched" : ""}`;
 
         card.innerHTML = `
           <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer"
             data-pl-open-video="${escapeHtml(v.id)}"
-            class="group block focus:outline-none">
-            <div class="relative aspect-video w-full overflow-hidden bg-black/40">
-              <img src="${getThumbnailUrl(v.id)}" alt="${escapeHtml(v.t)}" loading="lazy"
-                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg';}"
-                class="video-thumb w-full h-full object-cover transition duration-200 group-hover:scale-[1.03]" />
-              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
-                <span class="w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-xs pl-0.5">▶</span>
-              </div>
-              <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-medium tabular-nums">
-                #${v.idx}
-              </span>
-              ${v.d ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium tabular-nums">${escapeHtml(v.d)}</span>` : ""}
-              ${isWatched ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-semibold shadow">✓ İzlendi</span>` : ""}
-              ${!isWatched && isLastPlayed ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-sky-500/90 text-white text-[10px] font-medium shadow">Son açılan</span>` : ""}
+            class="group relative w-36 min-[420px]:w-40 sm:w-full aspect-video shrink-0 overflow-hidden bg-black/40 block focus:outline-none">
+            <img src="${getThumbnailUrl(v.id)}" alt="${escapeHtml(v.t)}" loading="lazy"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg';}"
+              class="video-thumb w-full h-full object-cover transition duration-200 group-hover:scale-[1.03]" />
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-xs pl-0.5">▶</span>
             </div>
-            <div class="px-3 pt-2.5 pb-1.5">
+            <span class="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-medium tabular-nums">
+              #${v.idx}
+            </span>
+            ${v.d ? `<span class="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium tabular-nums">${escapeHtml(v.d)}</span>` : ""}
+            ${isWatched ? `<span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-semibold shadow">✓</span>` : ""}
+            ${!isWatched && isLastPlayed ? `<span class="hidden sm:inline-block absolute top-2 right-2 px-2 py-0.5 rounded-full bg-sky-500/90 text-white text-[10px] font-medium shadow">Son açılan</span>` : ""}
+          </a>
+          <div class="flex-1 min-w-0 flex flex-col justify-between p-2.5 sm:p-3 gap-2">
+            <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer"
+              data-pl-open-video="${escapeHtml(v.id)}"
+              class="group block focus:outline-none">
               <h4 class="text-xs sm:text-[13px] font-medium t-main leading-snug line-clamp-2 group-hover:underline">
                 ${escapeHtml(v.t)}
               </h4>
-            </div>
-          </a>
-          <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2">
-            <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer"
-              data-pl-open-video="${escapeHtml(v.id)}"
-              class="text-[11px] t-subtle hover:t-main inline-flex items-center gap-1">
-              <span>YT'de Aç</span>
-              <span>↗</span>
             </a>
-            <div class="flex items-center gap-1">
-              ${v.manual ? `<button type="button" data-pl-remove-video="${escapeHtml(v.id)}" title="Listeden kaldır" class="w-6 h-6 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[10px] flex items-center justify-center cursor-pointer">✕</button>` : ""}
-              <button type="button" data-pl-toggle-watch="${escapeHtml(v.id)}"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 cursor-pointer transition ${
-                  isWatched
-                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25"
-                    : "minimal-btn-ghost"
-                }">
-                <span>${isWatched ? "✓ İzlendi" : "İzlendi İşaretle"}</span>
-              </button>
+            <div class="flex items-center justify-between gap-2">
+              <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer"
+                data-pl-open-video="${escapeHtml(v.id)}"
+                class="text-[11px] t-subtle hover:t-main inline-flex items-center gap-1 py-1">
+                <span>${!isWatched && isLastPlayed ? "Son açılan · YT ↗" : "YT'de Aç ↗"}</span>
+              </a>
+              <div class="flex items-center gap-1">
+                ${v.manual ? `<button type="button" data-pl-remove-video="${escapeHtml(v.id)}" title="Listeden kaldır" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[10px] flex items-center justify-center cursor-pointer">✕</button>` : ""}
+                <button type="button" data-pl-toggle-watch="${escapeHtml(v.id)}"
+                  class="px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 cursor-pointer transition ${
+                    isWatched
+                      ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25"
+                      : "minimal-btn-ghost"
+                  }">
+                  <span>${isWatched ? "✓ İzlendi" : "İzlendi"}</span>
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -2952,11 +3025,13 @@
 
       document.getElementById("editor-url-warning").classList.add("hidden");
       modal.classList.remove("hidden");
+      syncBodyScrollLock();
       setTimeout(() => titleInput.focus(), 50);
     }
 
     function closeEditorModal() {
       document.getElementById("editor-modal").classList.add("hidden");
+      syncBodyScrollLock();
     }
 
     function setEditorType(type) {
@@ -3031,6 +3106,7 @@
       }
 
       document.getElementById("delete-modal").classList.remove("hidden");
+      syncBodyScrollLock();
     }
 
     function confirmDelete() {
@@ -3047,6 +3123,7 @@
 
       state.pendingDeleteId = null;
       document.getElementById("delete-modal").classList.add("hidden");
+      syncBodyScrollLock();
       renderAll();
       pushToGitHub(false);
     }
@@ -3078,10 +3155,19 @@
        9. TEMA & JSON YEDEKLEME
        -------------------------------------------------------------------------- */
     function applyTheme(themeName, syncRemote = true) {
-      const validThemes = ["komur", "kagit", "petrol", "gece", "orman", "lavanta"];
-      const safeTheme = validThemes.includes(themeName) ? themeName : "komur";
+      const themeColors = {
+        komur: "#0a0b0e",
+        kagit: "#f5f4f0",
+        petrol: "#0a1417",
+        gece: "#090d16",
+        orman: "#09130f",
+        lavanta: "#110f1a"
+      };
+      const safeTheme = themeColors[themeName] ? themeName : "komur";
       state.theme = safeTheme;
       document.body.setAttribute("data-theme", safeTheme);
+      const metaTheme = document.getElementById("meta-theme-color");
+      if (metaTheme) metaTheme.setAttribute("content", themeColors[safeTheme]);
       document.querySelectorAll(".theme-btn").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.themeChoice === safeTheme);
       });
@@ -3328,6 +3414,7 @@
       document.getElementById("btn-cancel-delete").addEventListener("click", () => {
         state.pendingDeleteId = null;
         document.getElementById("delete-modal").classList.add("hidden");
+        syncBodyScrollLock();
       });
       document.getElementById("btn-confirm-delete").addEventListener("click", confirmDelete);
 
@@ -3335,11 +3422,21 @@
       document.getElementById("btn-open-sync").addEventListener("click", () => {
         refreshSyncModalUi();
         syncModal.classList.remove("hidden");
+        syncBodyScrollLock();
       });
-      document.getElementById("btn-close-sync").addEventListener("click", () => syncModal.classList.add("hidden"));
-      document.getElementById("btn-cancel-sync").addEventListener("click", () => syncModal.classList.add("hidden"));
+      document.getElementById("btn-close-sync").addEventListener("click", () => {
+        syncModal.classList.add("hidden");
+        syncBodyScrollLock();
+      });
+      document.getElementById("btn-cancel-sync").addEventListener("click", () => {
+        syncModal.classList.add("hidden");
+        syncBodyScrollLock();
+      });
       syncModal.addEventListener("click", (e) => {
-        if (e.target === syncModal) syncModal.classList.add("hidden");
+        if (e.target === syncModal) {
+          syncModal.classList.add("hidden");
+          syncBodyScrollLock();
+        }
       });
 
       document.getElementById("sync-form").addEventListener("submit", async (e) => {
@@ -3352,6 +3449,7 @@
         saveSyncConfig();
         refreshSyncModalUi();
         syncModal.classList.add("hidden");
+        syncBodyScrollLock();
 
         if (state.github.token) {
           await pullFromGitHub(true);
@@ -3386,6 +3484,7 @@
         if (cityInput) cityInput.value = state.city;
         if (ytInput) ytInput.value = state.ytApiKey;
         settingsModal.classList.remove("hidden");
+        syncBodyScrollLock();
       });
       document.getElementById("btn-weather-widget").addEventListener("click", () => {
         const cityInput = document.getElementById("input-weather-city");
@@ -3393,6 +3492,7 @@
         if (cityInput) cityInput.value = state.city;
         if (ytInput) ytInput.value = state.ytApiKey;
         settingsModal.classList.remove("hidden");
+        syncBodyScrollLock();
         setTimeout(() => cityInput && cityInput.focus(), 60);
       });
       document.getElementById("weather-city-form").addEventListener("submit", async (e) => {
@@ -3413,9 +3513,15 @@
         } catch (err) {}
         showToast(state.ytApiKey ? "YouTube API anahtarı kaydedildi" : "YouTube API anahtarı temizlendi", "🔑");
       });
-      document.getElementById("btn-close-settings").addEventListener("click", () => settingsModal.classList.add("hidden"));
+      document.getElementById("btn-close-settings").addEventListener("click", () => {
+        settingsModal.classList.add("hidden");
+        syncBodyScrollLock();
+      });
       settingsModal.addEventListener("click", (e) => {
-        if (e.target === settingsModal) settingsModal.classList.add("hidden");
+        if (e.target === settingsModal) {
+          settingsModal.classList.add("hidden");
+          syncBodyScrollLock();
+        }
       });
 
       document.querySelectorAll(".theme-btn").forEach((btn) => {
@@ -3444,6 +3550,7 @@
         document.getElementById("reset-confirm-row").classList.add("hidden");
         document.getElementById("reset-initial-row").classList.remove("hidden");
         settingsModal.classList.add("hidden");
+        syncBodyScrollLock();
         showToast("Varsayılan listeye dönüldü", "🔄");
       });
 
@@ -3465,12 +3572,15 @@
           if (!deleteModal.classList.contains("hidden")) {
             state.pendingDeleteId = null;
             deleteModal.classList.add("hidden");
+            syncBodyScrollLock();
           } else if (!editorModal.classList.contains("hidden")) {
             closeEditorModal();
           } else if (!syncModal.classList.contains("hidden")) {
             syncModal.classList.add("hidden");
+            syncBodyScrollLock();
           } else if (!settingsModal.classList.contains("hidden")) {
             settingsModal.classList.add("hidden");
+            syncBodyScrollLock();
           } else if (!playlistModal.classList.contains("hidden")) {
             closePlaylistModal();
           } else if (!folderModal.classList.contains("hidden")) {
