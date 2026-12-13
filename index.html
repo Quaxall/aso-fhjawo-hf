@@ -153,7 +153,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    /* Özel kaydırma çubuğu */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -402,7 +401,7 @@
           Kendi belirlediğiniz <strong>4 haneli PIN</strong> ile 3 cihazınızda da izlediğiniz videolar ve seçili hocalar otomatik olarak eşitlenir.
         </p>
 
-        <form id="pin-sync-form" class="flex flex-col gap-3">
+        <form id="pin-sync-form" novalidate class="flex flex-col gap-3">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="flex flex-col gap-1">
               <label for="input-sync-pin" class="text-xs font-medium t-muted">4 Haneli PIN</label>
@@ -411,7 +410,9 @@
             </div>
             <div class="sm:col-span-2 flex flex-col gap-1">
               <label for="input-pin-endpoint" class="text-xs font-medium t-muted">Bulut Köprü Adresi (Worker URL)</label>
-              <input id="input-pin-endpoint" type="url" autocomplete="off" placeholder="https://yks-sync.kullanici.workers.dev"
+              <input id="input-pin-endpoint" type="text" autocomplete="off"
+                value="https://yks-sync.shadowborne-enes6741.workers.dev"
+                placeholder="https://yks-sync.shadowborne-enes6741.workers.dev"
                 class="minimal-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
             </div>
           </div>
@@ -741,6 +742,7 @@
     const WEATHER_CACHE_KEY = "yks_weather_cache_v1";
     const DATA_FILE_PATH = "data.json";
     const BENIM_HOCAM_URL = "https://www.youtube.com/playlist?list=PLYW2CyMxmYEM";
+    const DEFAULT_WORKER_ENDPOINT = "https://yks-sync.shadowborne-enes6741.workers.dev";
 
     const CLOUDFLARE_WORKER_SNIPPET = `export default {
   async fetch(request, env) {
@@ -900,14 +902,14 @@
       city: "İstanbul",
       activeFilter: "TYT",
       searchQuery: "",
-      viewMode: "cards", // "cards" | "list"
+      viewMode: "cards",
       editMode: false,
       items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
-      watched: {},        // { [videoId]: timestamp }
-      playlists: {},      // { [playlistId]: [ { id, t, d }, ... ] }
-      lastPlayed: {},     // { [playlistId]: videoId }
-      primaryTeachers: {},// { [folderId]: teacherId }
-      cloudVault: null,   // { v: 1, s, iv, ct }
+      watched: {},
+      playlists: {},
+      lastPlayed: {},
+      primaryTeachers: {},
+      cloudVault: null,
       lastOpenedLinkId: null,
       lastCloudUpdatedAt: 0,
       syncModalTab: "pin",
@@ -915,7 +917,7 @@
       ytApiKey: "",
       pinSync: {
         pin: "",
-        endpoint: "",
+        endpoint: DEFAULT_WORKER_ENDPOINT,
         lastSyncedAt: 0
       },
       github: {
@@ -928,7 +930,7 @@
         running: false
       },
       activeFolderId: null,
-      activePlaylistMeta: null, // { id, title, subtitle, url, refId }
+      activePlaylistMeta: null,
       onlyUnwatched: false,
       videoSearchQuery: "",
       editorContext: null,
@@ -965,6 +967,25 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function normalizeWorkerEndpoint(rawInput) {
+      let str = String(rawInput || "").trim();
+      if (!str) return "";
+
+      // Markdown linki, parantez veya çift yapıştırma içinden temiz URL ayıkla
+      const urlMatch = str.match(/https?:\/\/[a-zA-Z0-9._-]+(?:\.[a-zA-Z0-9._-]+)+(?::\d+)?(?:\/[a-zA-Z0-9._~:/?#@!$&'*+,;=-]*)?/);
+      if (urlMatch && urlMatch[0]) {
+        str = urlMatch[0];
+      } else {
+        str = str.replace(/^[\[\(\s"'<>]+/, "").replace(/[\]\)\s"'<>]+$/, "");
+        if (str && !/^https?:\/\//i.test(str)) {
+          str = "https://" + str;
+        }
+      }
+
+      str = str.replace(/\/+$/, "").replace(/\/sync$/i, "");
+      return str;
     }
 
     function extractPlaylistId(urlOrId) {
@@ -1149,7 +1170,7 @@
             if (decoded.r) state.github.repo = String(decoded.r).trim();
             if (decoded.b) state.github.branch = String(decoded.b).trim();
             if (decoded.p) state.pinSync.pin = String(decoded.p).trim();
-            if (decoded.e) state.pinSync.endpoint = String(decoded.e).trim().replace(/\/+$/, "");
+            if (decoded.e) state.pinSync.endpoint = normalizeWorkerEndpoint(decoded.e);
             if (decoded.y) {
               state.ytApiKey = String(decoded.y).trim();
               try { localStorage.setItem(YT_API_KEY_STORAGE, state.ytApiKey); } catch (err) {}
@@ -1213,7 +1234,7 @@
           const pCfg = JSON.parse(rawPin);
           if (pCfg && typeof pCfg === "object") {
             state.pinSync.pin = pCfg.pin || "";
-            state.pinSync.endpoint = (pCfg.endpoint || "").replace(/\/+$/, "");
+            state.pinSync.endpoint = normalizeWorkerEndpoint(pCfg.endpoint) || DEFAULT_WORKER_ENDPOINT;
             state.pinSync.lastSyncedAt = pCfg.lastSyncedAt || 0;
           }
         }
@@ -1312,7 +1333,7 @@
       if (repoInput) repoInput.value = state.github.repo;
       if (branchInput) branchInput.value = state.github.branch;
       if (pinInput) pinInput.value = state.pinSync.pin || "";
-      if (endpointInput) endpointInput.value = state.pinSync.endpoint || "";
+      if (endpointInput) endpointInput.value = state.pinSync.endpoint || DEFAULT_WORKER_ENDPOINT;
       if (hintEl) {
         hintEl.textContent = isPinSyncConfigured()
           ? `3 Cihaz PIN Sync Aktif · Depo: ${state.github.owner}/${state.github.repo}`
@@ -1935,7 +1956,6 @@
       const pid = extractPlaylistId(playlistId);
       if (!pid) return [];
 
-      // 1. Öncelik: Kullanıcı YouTube Data API v3 anahtarı girdiyse tam liste + süreler
       if (state.ytApiKey) {
         const videos = [];
         let pageToken = "";
@@ -1975,7 +1995,6 @@
         }
       }
 
-      // 2. Yedek: API Anahtarsız YouTube RSS + AllOrigins Proxy (ilk 15 video)
       const rssTarget = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(pid)}`;
       const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(rssTarget)}`;
       const res = await fetch(proxyUrl);
@@ -2094,7 +2113,6 @@
 
       let targetMeta = null;
 
-      // Önce son açılan / izlenen modülü bul
       if (state.lastOpenedLinkId) {
         for (const item of state.items) {
           if (item.id === state.lastOpenedLinkId && item.type === "playlist") {
@@ -2127,7 +2145,6 @@
         }
       }
 
-      // Yoksa en az 1 videosu izlenmiş ilk modülü göster
       if (!targetMeta) {
         for (const item of state.items) {
           if (item.type === "folder") {
@@ -2183,12 +2200,10 @@
     }
 
     function renderAll() {
-      // Filtre sekmelerini güncelle
       document.querySelectorAll("[data-filter]").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.filter === state.activeFilter);
       });
 
-      // Görünüm & Düzenle buton etiketleri
       const viewLabel = document.getElementById("label-toggle-view");
       if (viewLabel) viewLabel.textContent = state.viewMode === "list" ? "Kart Görünümü" : "Açık Liste";
       const editLabel = document.getElementById("label-toggle-edit");
@@ -2223,7 +2238,6 @@
         return;
       }
 
-      // AÇIK LİSTE GÖRÜNÜMÜ
       if (state.viewMode === "list") {
         container.className = "w-full max-w-3xl flex flex-col gap-3";
         container.innerHTML = filtered.map((item) => {
@@ -2284,7 +2298,6 @@
         return;
       }
 
-      // KART GÖRÜNÜMÜ (BONJOURR GRID)
       container.className = "w-full max-w-3xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3";
       container.innerHTML = filtered.map((item) => {
         if (item.type === "folder") {
@@ -2804,15 +2817,19 @@
 
       document.getElementById("pin-sync-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const pinVal = (document.getElementById("input-sync-pin").value || "").trim();
-        const epVal = (document.getElementById("input-pin-endpoint").value || "").trim().replace(/\/+$/, "");
+        const pinInput = document.getElementById("input-sync-pin");
+        const epInput = document.getElementById("input-pin-endpoint");
+        const pinVal = (pinInput && pinInput.value || "").trim();
+        const epVal = normalizeWorkerEndpoint(epInput && epInput.value);
+
+        if (epInput && epVal) epInput.value = epVal;
 
         if (pinVal.length < 4) {
           showToast("En az 4 haneli bir PIN girin", "⚠️");
           return;
         }
-        if (!epVal) {
-          showToast("Cloudflare Worker adresini girin", "⚠️");
+        if (!epVal || !/^https?:\/\/[^/]+\.[^/]+/i.test(epVal)) {
+          showToast("Geçerli bir Worker adresi girin", "⚠️");
           return;
         }
 
@@ -2824,7 +2841,7 @@
       });
 
       document.getElementById("btn-clear-pin-sync").addEventListener("click", () => {
-        state.pinSync = { pin: "", endpoint: "", lastSyncedAt: 0 };
+        state.pinSync = { pin: "", endpoint: DEFAULT_WORKER_ENDPOINT, lastSyncedAt: 0 };
         saveSyncConfig();
         refreshSyncModalUi();
         setSyncBadge(state.github.token ? "active" : "readonly", state.github.token ? "Senkron Aktif" : "3 Cihaz Eşitle");
