@@ -529,6 +529,19 @@
         </button>
       </div>
 
+      <!-- Şifreli Bulut Kasası Kilidi (Yeni Cihazda Anahtarsız Açılış) -->
+      <div id="vault-unlock-banner" class="hidden w-full minimal-surface rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-left">
+        <div class="flex items-center gap-2 t-main">
+          <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+          <span><strong>Bulut Kasası Bulundu:</strong> API anahtarınızı ve senkronu açmak için parolanızı girin.</span>
+        </div>
+        <form id="vault-banner-form" class="flex items-center gap-1.5 shrink-0">
+          <input id="input-vault-banner-pass" type="password" autocomplete="off" placeholder="Kasa parolası"
+            class="minimal-input rounded-lg px-2.5 py-1.5 text-xs w-32 sm:w-36" />
+          <button type="submit" class="minimal-btn-primary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Aç</button>
+        </form>
+      </div>
+
       <!-- Telefon Eşleştirme Bildirimi -->
       <div id="token-paired-banner" class="hidden w-full minimal-surface rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-left">
         <div class="flex items-center gap-2 t-main">
@@ -590,7 +603,7 @@
         </div>
       </div>
 
-      <div id="folder-links-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain pr-1 py-1">
+      <div id="folder-links-grid" class="flex flex-col gap-3 overflow-y-auto overscroll-contain pr-1 py-1">
         <!-- JS ile doldurulur -->
       </div>
     </div>
@@ -616,6 +629,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-playlist-set-primary" type="button" title="Bu hocayı dersin ana hocası yap"
+            class="hidden minimal-pill px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer">
+            <span>★ Ana Hoca Yap</span>
+          </button>
           <a id="playlist-open-yt" href="#" target="_blank" rel="noopener noreferrer"
             class="minimal-btn-ghost px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
             <span class="hidden min-[400px]:inline">YouTube'da Aç</span>
@@ -810,12 +827,36 @@
 
       <div id="phone-pair-box" class="hidden minimal-surface rounded-xl p-3.5 flex items-center justify-between gap-3">
         <div class="text-xs">
-          <p class="font-medium t-main">Telefon Eşleştirme Linki</p>
-          <p class="text-[11px] t-muted">Diğer cihazınızda bir kez açarak düzenleme ve izleme senkronu aktarın.</p>
+          <p class="font-medium t-main">Tek Linkle Cihaz Eşleştirme</p>
+          <p class="text-[11px] t-muted">GitHub Token + YouTube API anahtarını tek seferde telefon/tablete aktarır.</p>
         </div>
         <button id="btn-copy-pair-link" type="button" class="minimal-btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 cursor-pointer">
-          Kopyala
+          Linki Kopyala
         </button>
+      </div>
+
+      <!-- Şifreli Bulut Kasası (Her cihazda tek parolayla anahtarları aç) -->
+      <div class="minimal-surface rounded-xl p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-medium t-main">Şifreli Bulut Kasası (Opsiyonel)</p>
+            <p class="text-[11px] t-muted">API anahtarlarınızı kısa bir parolayla şifreleyip repoya kaydedin; yeni cihazlarda uzun anahtar yapıştırmayın.</p>
+          </div>
+          <span id="vault-status-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-medium shrink-0">Aktif</span>
+        </div>
+        <form id="vault-setup-form" class="flex flex-wrap items-center gap-2">
+          <input id="input-vault-password" type="password" autocomplete="off" placeholder="Kısa parola (örn: 4+ karakter)"
+            class="minimal-input flex-1 min-w-[150px] rounded-lg px-3 py-1.5 text-xs" />
+          <button id="btn-vault-save" type="submit" class="minimal-btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0">
+            Şifrele &amp; Kaydet
+          </button>
+          <button id="btn-vault-unlock" type="button" class="hidden minimal-btn-primary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0">
+            Kilidi Aç
+          </button>
+          <button id="btn-vault-remove" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-medium cursor-pointer shrink-0">
+            Kaldır
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -880,7 +921,7 @@
           </button>
         </form>
         <p class="text-[11px] t-subtle leading-relaxed">
-          Listeler varsayılan olarak otomatik çekilir. 100+ videolu listeleri eksiksiz ve süreleriyle çekmek için sadece bu cihazda saklanan ücretsiz API anahtarı ekleyebilirsiniz.
+          Listeler varsayılan olarak otomatik çekilir; bir cihazda çekilen videolar tüm cihazlarınıza senkronlanır. 100+ videolu listeler için API anahtarınızı girebilir, <strong>Senkron</strong> menüsünden tek linkle veya şifreli kasayla diğer cihazlara aktarabilirsiniz.
         </p>
       </div>
 
@@ -1053,6 +1094,9 @@
       watched: {},      // { [videoId]: timestampMs }
       playlists: {},    // { [playlistKey]: { updatedAt, source, videos: [{ id, t, d, manual? }] } }
       lastPlayed: {},   // { [playlistKey]: videoId }
+      primaryTeachers: {}, // { [folderId]: linkId }
+      expandedAlternatives: {}, // { [folderId]: boolean }
+      cloudVault: null, // { v: 1, s, iv, ct }
       lastOpenedLinkId: null,
       ytApiKey: "",
       github: {
@@ -1096,6 +1140,8 @@
           watched: state.watched,
           playlists: state.playlists,
           lastPlayed: state.lastPlayed,
+          primaryTeachers: state.primaryTeachers,
+          cloudVault: state.cloudVault,
           lastOpenedLinkId: state.lastOpenedLinkId,
           autoMarkOnOpen: state.autoMarkOnOpen,
           updatedAt: Date.now()
@@ -1118,6 +1164,8 @@
         if (parsed && parsed.watched && typeof parsed.watched === "object") state.watched = parsed.watched;
         if (parsed && parsed.playlists && typeof parsed.playlists === "object") state.playlists = parsed.playlists;
         if (parsed && parsed.lastPlayed && typeof parsed.lastPlayed === "object") state.lastPlayed = parsed.lastPlayed;
+        if (parsed && parsed.primaryTeachers && typeof parsed.primaryTeachers === "object") state.primaryTeachers = parsed.primaryTeachers;
+        if (parsed && parsed.cloudVault && typeof parsed.cloudVault === "object") state.cloudVault = parsed.cloudVault;
         if (parsed && parsed.lastOpenedLinkId) state.lastOpenedLinkId = parsed.lastOpenedLinkId;
         if (parsed && typeof parsed.autoMarkOnOpen === "boolean") state.autoMarkOnOpen = parsed.autoMarkOnOpen;
       } catch (err) {
@@ -1156,7 +1204,27 @@
       }
 
       const hash = window.location.hash || "";
-      if (hash.startsWith("#token=") && hash.length > 7) {
+      if (hash.startsWith("#pair=") && hash.length > 6) {
+        try {
+          const decoded = JSON.parse(base64ToUtf8(decodeURIComponent(hash.slice(6))));
+          if (decoded && typeof decoded === "object") {
+            if (decoded.t) state.github.token = String(decoded.t).trim();
+            if (decoded.o) state.github.owner = String(decoded.o).trim();
+            if (decoded.r) state.github.repo = String(decoded.r).trim();
+            if (decoded.b) state.github.branch = String(decoded.b).trim();
+            if (decoded.y) {
+              state.ytApiKey = String(decoded.y).trim();
+              try { localStorage.setItem(YT_API_KEY_STORAGE, state.ytApiKey); } catch (err) {}
+            }
+            saveSyncConfig();
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+            const banner = document.getElementById("token-paired-banner");
+            if (banner) banner.classList.remove("hidden");
+          }
+        } catch (err) {
+          console.warn("Eşleştirme linki okunamadı:", err);
+        }
+      } else if (hash.startsWith("#token=") && hash.length > 7) {
         const incomingToken = decodeURIComponent(hash.slice(7)).trim();
         if (incomingToken) {
           state.github.token = incomingToken;
@@ -1165,6 +1233,113 @@
           const banner = document.getElementById("token-paired-banner");
           if (banner) banner.classList.remove("hidden");
         }
+      }
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(String(b64 || "").replace(/\s/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function deriveVaultKey(password, saltBytes) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("Tarayıcı şifreleme desteği (HTTPS) gerekli.");
+      }
+      const keyMaterial = await window.crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return window.crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptCloudVault(secretObj, password) {
+      const salt = window.crypto.getRandomValues(new Uint8Array(16));
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const aesKey = await deriveVaultKey(password, salt);
+      const plainBytes = new TextEncoder().encode(JSON.stringify(secretObj));
+      const cipherBuf = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, plainBytes);
+      return {
+        v: 1,
+        s: bytesToBase64(salt),
+        iv: bytesToBase64(iv),
+        ct: bytesToBase64(new Uint8Array(cipherBuf))
+      };
+    }
+
+    async function decryptCloudVault(vaultObj, password) {
+      if (!vaultObj || !vaultObj.s || !vaultObj.iv || !vaultObj.ct) {
+        throw new Error("Kayıtlı kasa bulunamadı.");
+      }
+      const salt = base64ToBytes(vaultObj.s);
+      const iv = base64ToBytes(vaultObj.iv);
+      const ct = base64ToBytes(vaultObj.ct);
+      const aesKey = await deriveVaultKey(password, salt);
+      const plainBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, ct);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function refreshVaultUi() {
+      const banner = document.getElementById("vault-unlock-banner");
+      const badge = document.getElementById("vault-status-badge");
+      const unlockBtn = document.getElementById("btn-vault-unlock");
+      const removeBtn = document.getElementById("btn-vault-remove");
+      const hasVault = Boolean(state.cloudVault && state.cloudVault.ct);
+      const needsKeys = !state.github.token || !state.ytApiKey;
+
+      if (banner) banner.classList.toggle("hidden", !(hasVault && needsKeys));
+      if (badge) badge.classList.toggle("hidden", !hasVault);
+      if (unlockBtn) unlockBtn.classList.toggle("hidden", !hasVault);
+      if (removeBtn) removeBtn.classList.toggle("hidden", !(hasVault && state.github.token));
+    }
+
+    async function unlockCloudVaultWithPassword(password) {
+      const pass = String(password || "").trim();
+      if (!pass) {
+        showToast("Parola girin", "⚠️");
+        return false;
+      }
+      try {
+        const secrets = await decryptCloudVault(state.cloudVault, pass);
+        let updated = false;
+        if (secrets && secrets.t) {
+          state.github.token = String(secrets.t).trim();
+          saveSyncConfig();
+          updated = true;
+        }
+        if (secrets && secrets.y) {
+          state.ytApiKey = String(secrets.y).trim();
+          try { localStorage.setItem(YT_API_KEY_STORAGE, state.ytApiKey); } catch (err) {}
+          updated = true;
+        }
+        refreshSyncModalUi();
+        refreshVaultUi();
+        if (updated) {
+          showToast("Anahtarlar kasadan açıldı", "🔓");
+          if (state.github.token) await pullFromGitHub(true);
+        } else {
+          showToast("Kasa açıldı ancak kayıtlı anahtar boştu", "ℹ️");
+        }
+        return true;
+      } catch (err) {
+        showToast("Parola hatalı veya kasa çözülemedi", "❌");
+        return false;
       }
     }
 
@@ -1196,9 +1371,10 @@
       if (branchInput) branchInput.value = state.github.branch;
       if (hintEl) hintEl.textContent = `Depo: ${state.github.owner}/${state.github.repo}`;
 
-      const hasToken = Boolean(state.github.token);
-      if (clearBtn) clearBtn.classList.toggle("hidden", !hasToken);
-      if (pairBox) pairBox.classList.toggle("hidden", !hasToken);
+      const hasCredentials = Boolean(state.github.token || state.ytApiKey);
+      if (clearBtn) clearBtn.classList.toggle("hidden", !state.github.token);
+      if (pairBox) pairBox.classList.toggle("hidden", !hasCredentials);
+      refreshVaultUi();
     }
 
     /* --------------------------------------------------------------------------
@@ -1237,10 +1413,21 @@
         state.lastPlayed = { ...state.lastPlayed, ...remoteData.lastPlayed };
       }
 
+      if (remoteData.primaryTeachers && typeof remoteData.primaryTeachers === "object") {
+        state.primaryTeachers = remoteData.primaryTeachers;
+      }
+
+      if (remoteData.cloudVault && typeof remoteData.cloudVault === "object") {
+        state.cloudVault = remoteData.cloudVault;
+      } else if (remoteData.cloudVault === null) {
+        state.cloudVault = null;
+      }
+
       if (remoteData.lastOpenedLinkId) {
         state.lastOpenedLinkId = remoteData.lastOpenedLinkId;
       }
 
+      refreshVaultUi();
       return needsPushBack;
     }
 
@@ -1355,6 +1542,8 @@
           watched: state.watched,
           playlists: state.playlists,
           lastPlayed: state.lastPlayed,
+          primaryTeachers: state.primaryTeachers,
+          cloudVault: state.cloudVault,
           lastOpenedLinkId: state.lastOpenedLinkId
         };
 
@@ -1488,24 +1677,48 @@
       };
     }
 
-    function getFolderProgress(folderId) {
+    function getPrimaryTeacher(folderId) {
       const children = getChildren(folderId);
-      let total = 0;
-      let watched = 0;
-      let loadedLists = 0;
-      children.forEach((c) => {
-        const p = getLinkProgress(c);
-        if (p.loaded) {
-          loadedLists++;
-          total += p.total;
-          watched += p.watched;
-        }
-      });
+      if (children.length === 0) return null;
+      const chosenId = state.primaryTeachers && state.primaryTeachers[folderId];
+      if (chosenId) {
+        const match = children.find((c) => c.id === chosenId);
+        if (match) return match;
+      }
+      return children[0];
+    }
+
+    function getAlternativeTeachers(folderId) {
+      const children = getChildren(folderId);
+      const primary = getPrimaryTeacher(folderId);
+      if (!primary) return [];
+      return children.filter((c) => c.id !== primary.id);
+    }
+
+    function setPrimaryTeacher(folderId, linkId) {
+      if (!folderId || !linkId) return;
+      const folder = state.items.find((i) => i.id === folderId && i.folder);
+      const link = state.items.find((i) => !i.folder && i.id === linkId && i.parent === folderId);
+      if (!folder || !link) return;
+
+      state.primaryTeachers[folderId] = linkId;
+      renderAll();
+      schedulePushToGitHub(400);
+      showToast(`${folder.title}: Ana hoca "${link.title}" seçildi`, "★");
+    }
+
+    function getFolderProgress(folderId) {
+      const primary = getPrimaryTeacher(folderId);
+      if (!primary) {
+        return { total: 0, watched: 0, pct: 0, loaded: false, primary: null };
+      }
+      const p = getLinkProgress(primary);
       return {
-        total,
-        watched,
-        loadedLists,
-        pct: total > 0 ? Math.round((watched / total) * 100) : 0
+        total: p.total,
+        watched: p.watched,
+        pct: p.pct,
+        loaded: p.loaded,
+        primary
       };
     }
 
@@ -2154,20 +2367,39 @@
 
     function renderModulesView(container) {
       const q = state.searchQuery.trim().toLocaleLowerCase("tr-TR");
-      const links = getAllLinks().filter((l) => {
-        if (!q) return true;
-        const parent = l.parent !== "default" ? state.items.find((i) => i.id === l.parent) : null;
-        return (
-          String(l.title || "").toLocaleLowerCase("tr-TR").includes(q) ||
-          (parent && String(parent.title || "").toLocaleLowerCase("tr-TR").includes(q))
-        );
+      const rootItems = getRootItems();
+
+      const activeLinks = [];
+      const alternativeLinks = [];
+
+      rootItems.forEach((item) => {
+        if (item.folder) {
+          const primary = getPrimaryTeacher(item.id);
+          if (primary) activeLinks.push({ link: primary, parentFolder: item, isPrimary: true });
+          getAlternativeTeachers(item.id).forEach((alt) => {
+            alternativeLinks.push({ link: alt, parentFolder: item, isPrimary: false });
+          });
+        } else {
+          activeLinks.push({ link: item, parentFolder: null, isPrimary: true });
+        }
       });
 
-      if (links.length === 0) {
+      const matchesQ = (entry) => {
+        if (!q) return true;
+        return (
+          String(entry.link.title || "").toLocaleLowerCase("tr-TR").includes(q) ||
+          (entry.parentFolder && String(entry.parentFolder.title || "").toLocaleLowerCase("tr-TR").includes(q))
+        );
+      };
+
+      const visibleActive = activeLinks.filter(matchesQ);
+      const visibleAlts = alternativeLinks.filter(matchesQ);
+
+      if (visibleActive.length === 0 && visibleAlts.length === 0) {
         container.innerHTML = `
           <div class="minimal-surface rounded-2xl p-8 text-center max-w-sm mx-auto flex flex-col items-center gap-1.5 mt-4">
             <p class="text-sm font-medium t-main">Modül bulunamadı</p>
-            <p class="text-xs t-muted">Arama kelimesini temizleyerek tüm oynatma listesi modüllerini görebilirsiniz.</p>
+            <p class="text-xs t-muted">Arama kelimesini temizleyerek seçili hoca modüllerini görebilirsiniz.</p>
           </div>
         `;
         return;
@@ -2176,12 +2408,12 @@
       const wrapper = document.createElement("div");
       wrapper.className = "w-full flex flex-col gap-5";
 
-      // Genel İlerleme Özeti
+      // Genel İlerleme Özeti (Sadece Seçili Ana Hocalar & Tekil Listeler üzerinden)
       let loadedCount = 0;
       let totalVideos = 0;
       let watchedVideos = 0;
-      links.forEach((l) => {
-        const p = getLinkProgress(l);
+      activeLinks.forEach(({ link }) => {
+        const p = getLinkProgress(link);
         if (p.loaded) {
           loadedCount++;
           totalVideos += p.total;
@@ -2194,8 +2426,8 @@
       const overallPct = totalVideos > 0 ? Math.round((watchedVideos / totalVideos) * 100) : 0;
       summary.innerHTML = `
         <div class="flex flex-col gap-0.5">
-          <span class="text-sm font-medium t-main">Oynatma Listesi Modülleri</span>
-          <span class="text-xs t-muted">${links.length} liste · ${loadedCount} liste önbellekte · ${watchedVideos}/${totalVideos || "—"} video izlendi</span>
+          <span class="text-sm font-medium t-main">Seçili Ders Modülleri</span>
+          <span class="text-xs t-muted">${activeLinks.length} aktif liste · ${loadedCount} önbellekte · ${watchedVideos}/${totalVideos || "—"} video izlendi</span>
         </div>
         <div class="flex items-center gap-3 min-w-[160px]">
           <div class="progress-track flex-1 h-1.5 rounded-full min-w-[100px]">
@@ -2206,20 +2438,41 @@
       `;
       wrapper.appendChild(summary);
 
-      const grid = document.createElement("div");
-      grid.className = "folder-grid";
+      if (visibleActive.length > 0) {
+        const grid = document.createElement("div");
+        grid.className = "folder-grid";
+        visibleActive.forEach(({ link, parentFolder }, idx) => {
+          grid.appendChild(createModuleSummaryCard(link, parentFolder, idx, visibleActive.length, true));
+        });
+        wrapper.appendChild(grid);
+      }
 
-      links.forEach((link, idx) => {
-        const parentFolder = link.parent !== "default" ? state.items.find((i) => i.id === link.parent) : null;
-        grid.appendChild(createModuleSummaryCard(link, parentFolder, idx, links.length));
-      });
+      if (visibleAlts.length > 0) {
+        const altDetails = document.createElement("details");
+        altDetails.className = "minimal-surface rounded-2xl p-3.5 sm:p-4";
+        if (q) altDetails.open = true;
 
-      wrapper.appendChild(grid);
+        altDetails.innerHTML = `
+          <summary class="cursor-pointer select-none flex items-center justify-between text-xs sm:text-sm font-medium t-muted">
+            <span>Alternatif Hocalar (${visibleAlts.length}) — ilerlemeyi etkilemez</span>
+            <span class="text-[11px] t-subtle">Aç / Gizle</span>
+          </summary>
+        `;
+
+        const altGrid = document.createElement("div");
+        altGrid.className = "folder-grid mt-3";
+        visibleAlts.forEach(({ link, parentFolder }, idx) => {
+          altGrid.appendChild(createModuleSummaryCard(link, parentFolder, idx, visibleAlts.length, false));
+        });
+        altDetails.appendChild(altGrid);
+        wrapper.appendChild(altDetails);
+      }
+
       container.innerHTML = "";
       container.appendChild(wrapper);
     }
 
-    function createModuleSummaryCard(link, parentFolder, index, total) {
+    function createModuleSummaryCard(link, parentFolder, index, total, isPrimary = true) {
       const visual = getSubjectVisual(parentFolder ? parentFolder.title : link.title);
       const prog = getLinkProgress(link);
       const key = getPlaylistKey(link);
@@ -2227,7 +2480,7 @@
       const previewThumbs = cached && Array.isArray(cached.videos) ? cached.videos.slice(0, 3) : [];
 
       const card = document.createElement("div");
-      card.className = "minimal-card group relative flex flex-col justify-between gap-3 p-3.5 select-none";
+      card.className = `minimal-card group relative flex flex-col justify-between gap-2.5 sm:gap-3 p-3.5 select-none ${!isPrimary ? "opacity-85 hover:opacity-100" : ""}`;
 
       const thumbStrip = previewThumbs.length > 0
         ? `<div class="grid grid-cols-3 gap-1 rounded-lg overflow-hidden aspect-[16/5] bg-black/20">
@@ -2235,14 +2488,14 @@
               <img src="${getThumbnailUrl(v.id)}" alt="" loading="lazy" class="w-full h-full object-cover" />
             `).join("")}
           </div>`
-        : `<div class="rounded-lg minimal-chip py-3 px-3 flex items-center justify-between text-[11px] t-subtle">
-            <span>Kapaklar için modülü aç</span>
+        : `<div class="rounded-lg minimal-chip py-2.5 px-3 flex items-center justify-between text-[11px] t-subtle">
+            <span>Kapaklar için aç</span>
             <span>▶</span>
           </div>`;
 
       const statusText = prog.loaded
         ? `${prog.watched} / ${prog.total} izlendi`
-        : "Videoları yüklemek için aç";
+        : "Modülü aç";
 
       card.innerHTML = `
         <div class="flex items-start justify-between gap-2">
@@ -2257,8 +2510,11 @@
           </div>
           ${state.editMode
             ? `<div class="relative z-20">${renderEditControls(link.id, index, total, true)}</div>`
-            : `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="YouTube'da Aç"
-                class="relative z-20 w-7 h-7 rounded-lg minimal-pill flex items-center justify-center text-xs shrink-0">↗</a>`
+            : `<div class="relative z-20 flex items-center gap-1 shrink-0">
+                ${!isPrimary && parentFolder ? `<button type="button" data-action="set-primary" data-folder-id="${parentFolder.id}" data-id="${link.id}" title="Bu hocayı ana hoca yap" class="px-2 py-1 rounded-lg minimal-btn-ghost text-[10px] font-medium cursor-pointer">Seç</button>` : ""}
+                <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="YouTube'da Aç"
+                  class="w-7 h-7 rounded-lg minimal-pill flex items-center justify-center text-xs shrink-0">↗</a>
+              </div>`
           }
         </div>
         ${thumbStrip}
@@ -2336,20 +2592,30 @@
         filteredRoots.forEach((item, idx) => {
           if (item.folder) {
             const allChildren = getChildren(item.id);
-            const visibleChildren = q
-              ? allChildren.filter(
+            const primary = getPrimaryTeacher(item.id);
+            const alternatives = getAlternativeTeachers(item.id);
+            const showAlts = Boolean(state.expandedAlternatives[item.id] || state.editMode || q);
+
+            const visiblePrimary = primary && (!q ||
+              String(primary.title || "").toLocaleLowerCase("tr-TR").includes(q) ||
+              String(item.title || "").toLocaleLowerCase("tr-TR").includes(q))
+              ? primary
+              : null;
+
+            const visibleAlts = q
+              ? alternatives.filter(
                   (c) =>
                     String(c.title || "").toLocaleLowerCase("tr-TR").includes(q) ||
                     String(item.title || "").toLocaleLowerCase("tr-TR").includes(q)
                 )
-              : allChildren;
+              : alternatives;
 
             const section = document.createElement("section");
             section.className = "flex flex-col gap-3";
 
             const visual = getSubjectVisual(item.title);
             const fProg = getFolderProgress(item.id);
-            const fProgBadge = fProg.total > 0
+            const fProgBadge = fProg.loaded
               ? `<span class="text-[11px] t-muted tabular-nums">· ${fProg.watched}/${fProg.total} izlendi</span>`
               : "";
 
@@ -2361,12 +2627,12 @@
                   </div>
                   <div class="flex items-baseline gap-2">
                     <h2 class="text-sm sm:text-base font-medium capitalize t-main">${escapeHtml(item.title)}</h2>
-                    <span class="text-xs t-subtle">${allChildren.length}</span>
                     ${fProgBadge}
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5">
                   ${renderEditControls(item.id, idx, filteredRoots.length, false)}
+                  ${alternatives.length > 0 && !state.editMode ? `<button type="button" data-action="toggle-alts" data-id="${item.id}" class="minimal-pill ${showAlts ? "is-active" : ""} px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">Alternatifler (${alternatives.length})</button>` : ""}
                   <button type="button" data-action="add-to-folder" data-id="${item.id}" class="minimal-pill px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">+ Ekle</button>
                 </div>
               </div>
@@ -2375,12 +2641,17 @@
             const linksGrid = document.createElement("div");
             linksGrid.className = "links-grid";
 
-            if (visibleChildren.length === 0) {
+            if (allChildren.length === 0) {
               linksGrid.innerHTML = `<p class="col-span-full text-xs t-subtle py-1">Bağlantı bulunamadı.</p>`;
             } else {
-              visibleChildren.forEach((child, cIdx) => {
-                linksGrid.appendChild(createLinkCard(child, cIdx, visibleChildren.length));
-              });
+              if (visiblePrimary) {
+                linksGrid.appendChild(createLinkCard(visiblePrimary, allChildren.indexOf(visiblePrimary), allChildren.length, { isPrimary: true, folderId: item.id }));
+              }
+              if (showAlts) {
+                visibleAlts.forEach((alt) => {
+                  linksGrid.appendChild(createLinkCard(alt, allChildren.indexOf(alt), allChildren.length, { isPrimary: false, folderId: item.id }));
+                });
+              }
             }
 
             section.appendChild(linksGrid);
@@ -2429,16 +2700,16 @@
     function createFolderCard(folder, children, index, total) {
       const visual = getSubjectVisual(folder.title);
       const fProg = getFolderProgress(folder.id);
+      const primary = fProg.primary;
+      const altCount = Math.max(0, children.length - (primary ? 1 : 0));
       const card = document.createElement("div");
       card.className = "minimal-card group relative flex flex-col justify-between gap-2.5 sm:gap-3.5 p-3.5 sm:p-4 select-none";
 
-      const previewText = children.length > 0
-        ? children.map((c) => c.title).slice(0, 3).join(" · ")
-        : "Henüz liste yok";
+      const teacherLine = primary
+        ? (fProg.loaded ? `${primary.title} · ${fProg.watched}/${fProg.total}` : `${primary.title} · Aç`)
+        : "Henüz hoca yok";
 
-      const badgeText = fProg.total > 0
-        ? `${children.length} liste · ${fProg.watched}/${fProg.total}`
-        : `${children.length} liste`;
+      const clickAction = primary ? `data-action="open-playlist" data-id="${primary.id}"` : `data-action="open-folder" data-id="${folder.id}"`;
 
       card.innerHTML = `
         <div class="flex items-start justify-between gap-2">
@@ -2447,18 +2718,21 @@
           </div>
           ${state.editMode
             ? `<div class="relative z-20">${renderEditControls(folder.id, index, total, true)}</div>`
-            : `<span class="text-[11px] font-medium t-subtle tabular-nums pt-0.5">${badgeText}</span>`
+            : `<button type="button" data-action="open-folder" data-id="${folder.id}" title="Hocaları görüntüle / değiştir"
+                class="relative z-20 px-2 py-1 rounded-lg minimal-pill text-[10px] sm:text-[11px] font-medium shrink-0 cursor-pointer">
+                ${altCount > 0 ? `+${altCount} hoca` : "Hoca seç"}
+              </button>`
           }
         </div>
-        <button type="button" data-action="open-folder" data-id="${folder.id}"
+        <button type="button" ${clickAction}
           class="text-left flex flex-col gap-1.5 cursor-pointer focus:outline-none after:absolute after:inset-0">
           <span class="text-[15px] font-medium capitalize t-main leading-snug line-clamp-1">
             ${escapeHtml(folder.title)}
           </span>
           <span class="text-xs t-muted line-clamp-1">
-            ${escapeHtml(previewText)}
+            ${escapeHtml(teacherLine)}
           </span>
-          ${fProg.total > 0
+          ${fProg.loaded
             ? `<div class="progress-track w-full h-1 rounded-full mt-0.5"><div class="progress-fill h-full rounded-full" style="width:${fProg.pct}%"></div></div>`
             : ""
           }
@@ -2503,11 +2777,12 @@
       return card;
     }
 
-    function createLinkCard(link, index, total) {
+    function createLinkCard(link, index, total, opts = {}) {
+      const { isPrimary = false, folderId = null, showSelectBtn = false } = opts;
       const visual = getSubjectVisual(link.title);
       const prog = getLinkProgress(link);
       const card = document.createElement("div");
-      card.className = "minimal-card group relative flex flex-col justify-between gap-2 px-3.5 py-3 select-none";
+      card.className = `minimal-card group relative flex flex-col justify-between gap-2 px-3.5 py-3 select-none ${showSelectBtn && !isPrimary ? "opacity-85 hover:opacity-100" : ""}`;
 
       const rightStat = prog.loaded
         ? `<span class="text-[11px] font-medium ${prog.pct === 100 ? "text-emerald-400" : "t-subtle"} tabular-nums">${prog.watched}/${prog.total}</span>`
@@ -2521,16 +2796,19 @@
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-sm font-medium capitalize t-main truncate">${escapeHtml(link.title)}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-medium capitalize t-main truncate">${escapeHtml(link.title)}</span>
+                ${isPrimary ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-medium shrink-0">Seçili</span>` : ""}
+              </div>
               <div class="text-[11px] t-muted truncate">${prog.loaded ? `${prog.watched}/${prog.total} izlendi (%${prog.pct})` : "Videoları ve kapakları gör"}</div>
             </div>
           </button>
           ${state.editMode
             ? `<div class="relative z-20">${renderEditControls(link.id, index, total, true)}</div>`
-            : `<div class="flex items-center gap-1.5 shrink-0">
-                ${rightStat}
+            : `<div class="relative z-20 flex items-center gap-1.5 shrink-0">
+                ${showSelectBtn && !isPrimary && folderId ? `<button type="button" data-action="set-primary" data-folder-id="${folderId}" data-id="${link.id}" title="Ana hoca yap" class="px-2 py-1 rounded-lg minimal-btn-ghost text-[11px] font-medium cursor-pointer">Seç</button>` : rightStat}
                 <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="Doğrudan YouTube'da Aç"
-                  class="relative z-20 w-8 h-8 sm:w-7 sm:h-7 rounded-lg minimal-pill flex items-center justify-center text-xs">↗</a>
+                  class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg minimal-pill flex items-center justify-center text-xs">↗</a>
               </div>`
           }
         </div>
@@ -2570,9 +2848,14 @@
     function renderFolderModalLinks() {
       if (!state.openFolderId) return;
       const children = getChildren(state.openFolderId);
+      const primary = getPrimaryTeacher(state.openFolderId);
+      const alternatives = getAlternativeTeachers(state.openFolderId);
       const fProg = getFolderProgress(state.openFolderId);
-      const subText = fProg.total > 0
-        ? `${children.length} oynatma listesi · ${fProg.watched}/${fProg.total} video izlendi`
+
+      const subText = primary
+        ? (fProg.loaded
+            ? `Ana hoca: ${primary.title} (${fProg.watched}/${fProg.total} izlendi)`
+            : `Ana hoca: ${primary.title} · ${alternatives.length} alternatif`)
         : `${children.length} oynatma listesi`;
       document.getElementById("folder-modal-subtitle").textContent = subText;
 
@@ -2581,16 +2864,52 @@
 
       if (children.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full py-8 text-center text-xs t-muted">
+          <div class="py-8 text-center text-xs t-muted">
             Bu klasörde henüz bağlantı yok. <strong>+ Hoca Ekle</strong> butonunu kullanabilirsiniz.
           </div>
         `;
         return;
       }
 
-      children.forEach((child, idx) => {
-        grid.appendChild(createLinkCard(child, idx, children.length));
-      });
+      if (primary) {
+        const primaryWrap = document.createElement("div");
+        primaryWrap.className = "flex flex-col gap-2";
+        primaryWrap.innerHTML = `<span class="text-[11px] font-medium t-muted uppercase tracking-wider px-0.5">Seçili Ana Hoca</span>`;
+        primaryWrap.appendChild(
+          createLinkCard(primary, children.indexOf(primary), children.length, {
+            isPrimary: true,
+            folderId: state.openFolderId
+          })
+        );
+        grid.appendChild(primaryWrap);
+      }
+
+      if (alternatives.length > 0) {
+        const altSection = document.createElement("details");
+        altSection.className = "minimal-surface rounded-xl p-3";
+        if (state.editMode) altSection.open = true;
+
+        altSection.innerHTML = `
+          <summary class="cursor-pointer select-none flex items-center justify-between text-xs font-medium t-muted">
+            <span>Alternatif Hocalar (${alternatives.length})</span>
+            <span class="text-[11px] t-subtle">Değiştirmek için aç</span>
+          </summary>
+        `;
+
+        const altList = document.createElement("div");
+        altList.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5";
+        alternatives.forEach((alt) => {
+          altList.appendChild(
+            createLinkCard(alt, children.indexOf(alt), children.length, {
+              isPrimary: false,
+              folderId: state.openFolderId,
+              showSelectBtn: true
+            })
+          );
+        });
+        altSection.appendChild(altList);
+        grid.appendChild(altSection);
+      }
     }
 
     async function openPlaylistModal(linkId, forceFetch = false) {
@@ -2701,16 +3020,36 @@
       const openYt = document.getElementById("playlist-open-yt");
       openYt.href = link.url || "#";
 
+      const setPrimaryBtn = document.getElementById("btn-playlist-set-primary");
+      if (setPrimaryBtn) {
+        if (parentFolder) {
+          const primary = getPrimaryTeacher(parentFolder.id);
+          const isPrimary = primary && primary.id === link.id;
+          setPrimaryBtn.classList.remove("hidden");
+          setPrimaryBtn.classList.toggle("is-active", Boolean(isPrimary));
+          setPrimaryBtn.innerHTML = isPrimary
+            ? `<span class="text-emerald-400">✓ Ana Hoca</span>`
+            : `<span>★ Ana Hoca Yap</span>`;
+        } else {
+          setPrimaryBtn.classList.add("hidden");
+        }
+      }
+
       // Kardeş hocalar şeridi
       const siblingsBar = document.getElementById("playlist-siblings-bar");
       if (parentFolder) {
         const siblings = getChildren(parentFolder.id);
-        if (siblings.length > 1) {
-          siblingsBar.innerHTML = siblings.map((s) => {
+        const primary = getPrimaryTeacher(parentFolder.id);
+        const orderedSiblings = primary
+          ? [primary, ...siblings.filter((s) => s.id !== primary.id)]
+          : siblings;
+        if (orderedSiblings.length > 1) {
+          siblingsBar.innerHTML = orderedSiblings.map((s) => {
             const active = s.id === link.id;
+            const isPrim = primary && primary.id === s.id;
             const sProg = getLinkProgress(s);
             const stat = sProg.loaded ? ` (${sProg.watched}/${sProg.total})` : "";
-            return `<button type="button" data-pl-switch="${s.id}" class="minimal-pill ${active ? "is-active" : ""} px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap cursor-pointer">${escapeHtml(s.title)}${escapeHtml(stat)}</button>`;
+            return `<button type="button" data-pl-switch="${s.id}" class="minimal-pill ${active ? "is-active" : ""} px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap cursor-pointer">${isPrim ? "★ " : ""}${escapeHtml(s.title)}${escapeHtml(stat)}</button>`;
           }).join("");
           siblingsBar.classList.remove("hidden");
         } else {
@@ -3184,6 +3523,7 @@
         watched: state.watched,
         playlists: state.playlists,
         lastPlayed: state.lastPlayed,
+        primaryTeachers: state.primaryTeachers,
         lastOpenedLinkId: state.lastOpenedLinkId
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -3232,6 +3572,7 @@
           if (parsed.watched && typeof parsed.watched === "object") state.watched = parsed.watched;
           if (parsed.playlists && typeof parsed.playlists === "object") state.playlists = parsed.playlists;
           if (parsed.lastPlayed && typeof parsed.lastPlayed === "object") state.lastPlayed = parsed.lastPlayed;
+          if (parsed.primaryTeachers && typeof parsed.primaryTeachers === "object") state.primaryTeachers = parsed.primaryTeachers;
           if (parsed.lastOpenedLinkId) state.lastOpenedLinkId = parsed.lastOpenedLinkId;
           renderAll();
           pushToGitHub(false);
@@ -3302,6 +3643,11 @@
 
           if (action === "open-folder") openFolderModal(id);
           else if (action === "open-playlist") openPlaylistModal(id);
+          else if (action === "set-primary") setPrimaryTeacher(actionBtn.dataset.folderId, id);
+          else if (action === "toggle-alts") {
+            state.expandedAlternatives[id] = !state.expandedAlternatives[id];
+            renderAll();
+          }
           else if (action === "edit-item") openEditorModal({ mode: "edit", itemId: id });
           else if (action === "delete-item") requestDelete(id);
           else if (action === "move-up") moveItem(id, -1);
@@ -3344,6 +3690,13 @@
       });
 
       // Oynatma listesi modülü içi olaylar
+      document.getElementById("btn-playlist-set-primary").addEventListener("click", () => {
+        if (!state.openPlaylistLinkId) return;
+        const link = state.items.find((i) => !i.folder && i.id === state.openPlaylistLinkId);
+        if (link && link.parent && link.parent !== "default") {
+          setPrimaryTeacher(link.parent, link.id);
+        }
+      });
       document.getElementById("btn-close-playlist").addEventListener("click", closePlaylistModal);
       document.getElementById("playlist-modal").addEventListener("click", (e) => {
         if (e.target.id === "playlist-modal") closePlaylistModal();
@@ -3468,9 +3821,68 @@
       });
 
       document.getElementById("btn-copy-pair-link").addEventListener("click", () => {
-        if (!state.github.token) return;
-        const pairUrl = `${window.location.origin}${window.location.pathname}#token=${encodeURIComponent(state.github.token)}`;
+        if (!state.github.token && !state.ytApiKey) return;
+        const payload = {
+          o: state.github.owner,
+          r: state.github.repo,
+          b: state.github.branch
+        };
+        if (state.github.token) payload.t = state.github.token;
+        if (state.ytApiKey) payload.y = state.ytApiKey;
+        const encoded = encodeURIComponent(utf8ToBase64(JSON.stringify(payload)));
+        const pairUrl = `${window.location.origin}${window.location.pathname}#pair=${encoded}`;
         showToast(copyTextToClipboard(pairUrl) ? "Eşleştirme linki kopyalandı" : "Kopyalanamadı", "📱");
+      });
+
+      document.getElementById("vault-banner-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("input-vault-banner-pass");
+        const ok = await unlockCloudVaultWithPassword(input ? input.value : "");
+        if (ok && input) input.value = "";
+      });
+
+      document.getElementById("vault-setup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const passInput = document.getElementById("input-vault-password");
+        const pass = (passInput && passInput.value.trim()) || "";
+        if (pass.length < 4) {
+          showToast("En az 4 karakterlik bir parola girin", "⚠️");
+          return;
+        }
+        if (!state.github.token && !state.ytApiKey) {
+          showToast("Önce GitHub Token veya YouTube API anahtarı girin", "⚠️");
+          return;
+        }
+        try {
+          state.cloudVault = await encryptCloudVault({
+            t: state.github.token || "",
+            y: state.ytApiKey || ""
+          }, pass);
+          if (passInput) passInput.value = "";
+          refreshVaultUi();
+          if (state.github.token) {
+            await pushToGitHub(false, true);
+            showToast("Anahtarlar şifrelenip bulut kasasına kaydedildi", "🔒");
+          } else {
+            saveLocalCache();
+            showToast("Yerel kasa oluşturuldu (GitHub'a yazmak için token gerekli)", "🔒");
+          }
+        } catch (err) {
+          showToast("Şifreleme hatası: " + err.message, "❌");
+        }
+      });
+
+      document.getElementById("btn-vault-unlock").addEventListener("click", async () => {
+        const passInput = document.getElementById("input-vault-password");
+        const ok = await unlockCloudVaultWithPassword(passInput ? passInput.value : "");
+        if (ok && passInput) passInput.value = "";
+      });
+
+      document.getElementById("btn-vault-remove").addEventListener("click", async () => {
+        state.cloudVault = null;
+        refreshVaultUi();
+        await pushToGitHub(false, true);
+        showToast("Bulut kasası kaldırıldı", "🗑️");
       });
 
       document.getElementById("btn-dismiss-paired-banner").addEventListener("click", () => {
