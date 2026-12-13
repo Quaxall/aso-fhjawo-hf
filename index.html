@@ -470,7 +470,7 @@
               <button id="btn-copy-qr-link" type="button" class="minimal-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
                 Linki Kopyala
               </button>
-              <button id="btn-scan-qr-camera" type="button" class="minimal-btn-ghost px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              <button id="btn-scan-qr-camera" type="button" class="minimal-btn-ghost px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
                 Kamerayla Tara
               </button>
             </div>
@@ -943,7 +943,7 @@
     let toastTimer = null;
 
     /* --------------------------------------------------------------------------
-       3. YARDIMCI FONKSİYONLAR
+       3. YARDIMCI FONKSİYONLAR VE ESKİ VERİ DÖNÜŞTÜRÜCÜ
        -------------------------------------------------------------------------- */
     function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
@@ -973,7 +973,6 @@
       let str = String(rawInput || "").trim();
       if (!str) return "";
 
-      // Markdown linki, parantez veya çift yapıştırma içinden temiz URL ayıkla
       const urlMatch = str.match(/https?:\/\/[a-zA-Z0-9._-]+(?:\.[a-zA-Z0-9._-]+)+(?::\d+)?(?:\/[a-zA-Z0-9._~:/?#@!$&'*+,;=-]*)?/);
       if (urlMatch && urlMatch[0]) {
         str = urlMatch[0];
@@ -999,10 +998,198 @@
 
     function normalizePlaylistUrl(urlOrId) {
       const pid = extractPlaylistId(urlOrId);
-      if (pid && !urlOrId.startsWith("http")) {
+      if (pid && !String(urlOrId || "").startsWith("http")) {
         return `https://www.youtube.com/playlist?list=${pid}`;
       }
       return urlOrId || BENIM_HOCAM_URL;
+    }
+
+    function getRawItemUrl(obj) {
+      if (!obj || typeof obj !== "object") return "";
+      return String(obj.playlistId || obj.listId || obj.url || obj.href || obj.link || obj.playlistUrl || obj.ytUrl || "").trim();
+    }
+
+    function inferCategoryFromItem(item, fallbackCat = "") {
+      const rawCat = String(item && (item.category || item.tab || item.section || item.group || item.level || item.tag) || "").trim();
+      const lowerCat = rawCat.toLocaleLowerCase("tr-TR");
+      if (lowerCat === "ayt") return "AYT";
+      if (lowerCat === "tyt") return "TYT";
+      if (lowerCat === "modüller" || lowerCat === "moduller") return "Modüller";
+
+      const title = String(item && (item.title || item.name) || "").trim();
+      if (/tyt[\s-]*ayt/i.test(title)) return fallbackCat || "TYT";
+      if (/\bayt\b/i.test(title)) return "AYT";
+      if (/\btyt\b/i.test(title)) return "TYT";
+      return fallbackCat || "TYT";
+    }
+
+    function inferIconFromTitle(title, existingIcon) {
+      if (existingIcon && ["percent", "wave", "pulse", "flask", "book"].includes(existingIcon)) return existingIcon;
+      const t = String(title || "").toLocaleLowerCase("tr-TR");
+      if (t.includes("fizik")) return "wave";
+      if (t.includes("biyo")) return "pulse";
+      if (t.includes("kimya")) return "flask";
+      if (t.includes("dil") || t.includes("türkçe") || t.includes("edebiyat")) return "book";
+      return "percent";
+    }
+
+    function unwrapPlaylistArray(entry) {
+      if (Array.isArray(entry)) return entry;
+      if (entry && typeof entry === "object") {
+        if (Array.isArray(entry.videos)) return entry.videos;
+        if (Array.isArray(entry.items)) return entry.items;
+        if (Array.isArray(entry.list)) return entry.list;
+      }
+      return [];
+    }
+
+    function normalizePlaylistStoreObject(rawStore) {
+      const out = {};
+      if (!rawStore || typeof rawStore !== "object") return out;
+      Object.keys(rawStore).forEach((k) => {
+        const arr = unwrapPlaylistArray(rawStore[k]);
+        if (arr.length > 0) {
+          const cleanKey = extractPlaylistId(k) || k;
+          if (!out[cleanKey] || arr.length >= out[cleanKey].length) {
+            out[cleanKey] = arr;
+          }
+          if (!out[k] || arr.length >= out[k].length) {
+            out[k] = arr;
+          }
+        }
+      });
+      return out;
+    }
+
+    function normalizeItemsStructure(rawItems, playlistStore) {
+      if (!Array.isArray(rawItems) || rawItems.length === 0) {
+        return { list: JSON.parse(JSON.stringify(DEFAULT_ITEMS)), modified: false };
+      }
+
+      const hasNestedFolders = rawItems.some((it) => it && it.type === "folder" && Array.isArray(it.teachers) && it.teachers.length > 0);
+      const hasAnyParentRef = rawItems.some((it) => it && (it.parentId || it.folderId || it.parent || it.groupId));
+
+      // Durum 1: Zaten klasör -> teachers hiyerarşisinde ise alanları normalize et
+      if (hasNestedFolders && !hasAnyParentRef) {
+        let modified = false;
+        const normalized = rawItems.map((it) => {
+          const copy = { ...it };
+          const fixedCat = inferCategoryFromItem(copy, copy.category || "TYT");
+          if (copy.category !== fixedCat) { copy.category = fixedCat; modified = true; }
+          copy.icon = inferIconFromTitle(copy.title, copy.icon);
+
+          if (copy.type === "folder") {
+            copy.teachers = (copy.teachers || []).map((t) => {
+              const rawUrl = getRawItemUrl(t);
+              const pid = extractPlaylistId(rawUrl);
+              if (playlistStore && t.id && playlistStore[t.id] && (!playlistStore[pid] || playlistStore[t.id].length > playlistStore[pid].length)) {
+                playlistStore[pid] = playlistStore[t.id];
+              }
+              return {
+                ...t,
+                name: t.name || t.title || "Hoca",
+                playlistId: pid,
+                url: normalizePlaylistUrl(rawUrl || pid)
+              };
+            });
+          } else {
+            copy.type = "playlist";
+            const rawUrl = getRawItemUrl(copy);
+            const pid = extractPlaylistId(rawUrl);
+            if (playlistStore && copy.id && playlistStore[copy.id] && (!playlistStore[pid] || playlistStore[copy.id].length > playlistStore[pid].length)) {
+              playlistStore[pid] = playlistStore[copy.id];
+            }
+            copy.playlistId = pid;
+            copy.url = normalizePlaylistUrl(rawUrl || pid);
+          }
+          return copy;
+        });
+        return { list: normalized, modified };
+      }
+
+      // Durum 2: Eski düz liste yapısı (klasörler ve hocalar aynı dizi içinde yan yana veya parentId ile bağlı)
+      const parentIdSet = new Set();
+      rawItems.forEach((it) => {
+        const pRef = it && (it.parentId || it.folderId || it.parent || it.groupId);
+        if (pRef) parentIdSet.add(String(pRef));
+      });
+
+      const isFolderHeader = (it) => {
+        if (!it || typeof it !== "object") return false;
+        const title = String(it.title || it.name || "").trim();
+        const rawUrl = getRawItemUrl(it);
+        if (it.id && parentIdSet.has(String(it.id))) return true;
+        if (it.type === "folder" || it.type === "group" || it.isFolder === true || it.kind === "folder") return true;
+        if (!rawUrl && title) return true;
+        return false;
+      };
+
+      const isStandaloneModuleTitle = (title) => {
+        const t = String(title || "").toLocaleLowerCase("tr-TR");
+        return t.includes("dil bilgisi") || t.includes("geometri") || t.includes("tekrar");
+      };
+
+      const folderMap = new Map();
+      const result = [];
+      let currentSequentialFolder = null;
+
+      rawItems.forEach((it, idx) => {
+        if (!it || typeof it !== "object") return;
+        const title = String(it.title || it.name || `Ders ${idx + 1}`).trim();
+        const rawUrl = getRawItemUrl(it);
+        const pid = extractPlaylistId(rawUrl);
+
+        if (playlistStore && it.id && pid && playlistStore[it.id] && (!playlistStore[pid] || playlistStore[it.id].length > playlistStore[pid].length)) {
+          playlistStore[pid] = playlistStore[it.id];
+        }
+
+        if (isFolderHeader(it)) {
+          const folderCat = inferCategoryFromItem(it, "TYT");
+          const folderObj = {
+            id: it.id || ("folder_" + idx),
+            type: "folder",
+            title,
+            category: folderCat,
+            icon: inferIconFromTitle(title, it.icon),
+            teachers: Array.isArray(it.teachers) ? [...it.teachers] : []
+          };
+          folderMap.set(String(folderObj.id), folderObj);
+          result.push(folderObj);
+          currentSequentialFolder = folderObj;
+          return;
+        }
+
+        const explicitParent = it.parentId || it.folderId || it.parent || it.groupId;
+        const teacherEntry = {
+          id: it.id || ("t_" + idx),
+          name: title,
+          playlistId: pid,
+          url: normalizePlaylistUrl(rawUrl || pid)
+        };
+
+        if (explicitParent && folderMap.has(String(explicitParent))) {
+          folderMap.get(String(explicitParent)).teachers.push(teacherEntry);
+          return;
+        }
+
+        if (!hasAnyParentRef && currentSequentialFolder && !isStandaloneModuleTitle(title)) {
+          currentSequentialFolder.teachers.push(teacherEntry);
+          return;
+        }
+
+        currentSequentialFolder = null;
+        result.push({
+          id: it.id || ("pl_" + idx),
+          type: "playlist",
+          title,
+          category: inferCategoryFromItem(it, "TYT"),
+          icon: inferIconFromTitle(title, it.icon),
+          playlistId: pid,
+          url: normalizePlaylistUrl(rawUrl || pid)
+        });
+      });
+
+      return { list: result, modified: true };
     }
 
     function copyTextToClipboard(text) {
@@ -1079,18 +1266,12 @@
       }
     }
 
-    function ensureRequiredUpdates(itemsList) {
-      if (!Array.isArray(itemsList) || itemsList.length === 0) {
-        return { list: JSON.parse(JSON.stringify(DEFAULT_ITEMS)), modified: false };
-      }
-      return { list: itemsList, modified: false };
-    }
-
     function mergePlaylistStores(localStore, remoteStore) {
-      const out = { ...(localStore || {}) };
-      Object.keys(remoteStore || {}).forEach((pid) => {
+      const out = normalizePlaylistStoreObject(localStore);
+      const normRemote = normalizePlaylistStoreObject(remoteStore);
+      Object.keys(normRemote).forEach((pid) => {
         const localArr = Array.isArray(out[pid]) ? out[pid] : [];
-        const remoteArr = Array.isArray(remoteStore[pid]) ? remoteStore[pid] : [];
+        const remoteArr = Array.isArray(normRemote[pid]) ? normRemote[pid] : [];
         if (remoteArr.length >= localArr.length) {
           out[pid] = remoteArr;
         }
@@ -1133,9 +1314,13 @@
         if (data.city) state.city = data.city;
         if (data.activeFilter) state.activeFilter = data.activeFilter;
         if (data.viewMode) state.viewMode = data.viewMode;
-        if (Array.isArray(data.items) && data.items.length > 0) state.items = data.items;
         if (data.watched && typeof data.watched === "object") state.watched = data.watched;
-        if (data.playlists && typeof data.playlists === "object") state.playlists = data.playlists;
+        if (data.playlists && typeof data.playlists === "object") {
+          state.playlists = normalizePlaylistStoreObject(data.playlists);
+        }
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          state.items = normalizeItemsStructure(data.items, state.playlists).list;
+        }
         if (data.lastPlayed && typeof data.lastPlayed === "object") state.lastPlayed = data.lastPlayed;
         if (data.primaryTeachers && typeof data.primaryTeachers === "object") state.primaryTeachers = data.primaryTeachers;
         if (data.cloudVault) state.cloudVault = data.cloudVault;
@@ -1552,8 +1737,21 @@
         state.primaryTeachers = { ...remoteData.primaryTeachers };
       }
 
+      // Oynatma listesi video önbelleklerini tüm olası alanlardan birleştir
+      const remotePlaylistSources = [
+        remoteData.playlists,
+        remoteData.playlistCache,
+        remoteData.cache,
+        remoteData.videos
+      ];
+      remotePlaylistSources.forEach((src) => {
+        if (src && typeof src === "object") {
+          state.playlists = mergePlaylistStores(state.playlists, src);
+        }
+      });
+
       if (isNewerOrFirst && Array.isArray(remoteData.items) && remoteData.items.length > 0) {
-        const checked = ensureRequiredUpdates(remoteData.items);
+        const checked = normalizeItemsStructure(remoteData.items, state.playlists);
         state.items = checked.list;
         if (checked.modified) needsPushBack = true;
       }
@@ -1569,16 +1767,28 @@
         fetchWeather(state.city, true);
       }
 
+      const incomingWatched = {};
       if (remoteData.watched && typeof remoteData.watched === "object") {
-        const beforeCount = Object.keys(state.watched || {}).length;
-        state.watched = mergeWatchedMaps(state.watched, remoteData.watched);
-        if (Object.keys(state.watched).length > Object.keys(remoteData.watched).length && beforeCount > 0) {
-          needsPushBack = true;
+        if (Array.isArray(remoteData.watched)) {
+          remoteData.watched.forEach((v) => { if (v) incomingWatched[v] = Date.now(); });
+        } else {
+          Object.assign(incomingWatched, remoteData.watched);
+        }
+      }
+      if (remoteData.watchedVideos) {
+        if (Array.isArray(remoteData.watchedVideos)) {
+          remoteData.watchedVideos.forEach((v) => { if (v) incomingWatched[v] = Date.now(); });
+        } else if (typeof remoteData.watchedVideos === "object") {
+          Object.assign(incomingWatched, remoteData.watchedVideos);
         }
       }
 
-      if (remoteData.playlists && typeof remoteData.playlists === "object") {
-        state.playlists = mergePlaylistStores(state.playlists, remoteData.playlists);
+      if (Object.keys(incomingWatched).length > 0) {
+        const beforeCount = Object.keys(state.watched || {}).length;
+        state.watched = mergeWatchedMaps(state.watched, incomingWatched);
+        if (Object.keys(state.watched).length > Object.keys(incomingWatched).length && beforeCount > 0) {
+          needsPushBack = true;
+        }
       }
 
       if (remoteData.lastPlayed && typeof remoteData.lastPlayed === "object") {
@@ -1692,9 +1902,7 @@
     async function pullAllClouds(silent = false) {
       if (isPinSyncConfigured()) {
         await pullFromPinCloud(silent);
-        if (state.github.token) {
-          await pullFromGitHub(true);
-        }
+        await pullFromGitHub(true);
         return;
       }
       await pullFromGitHub(silent);
@@ -1727,6 +1935,9 @@
           const needsPushBack = applyRemotePayload(remoteData);
           saveLocalCache();
           renderAll();
+          if (needsPushBack && isPinSyncConfigured()) {
+            await pushToPinCloud(true);
+          }
           if (needsPushBack && token) {
             pushToGitHub(false);
           }
@@ -1742,9 +1953,12 @@
           const rawRes = await fetch(rawUrl, { cache: "no-store" });
           if (rawRes.ok) {
             const remoteData = await rawRes.json();
-            applyRemotePayload(remoteData);
+            const needsPushBack = applyRemotePayload(remoteData);
             saveLocalCache();
             renderAll();
+            if (needsPushBack && isPinSyncConfigured()) {
+              await pushToPinCloud(true);
+            }
             if (!isPinSyncConfigured()) {
               setSyncBadge(token ? "active" : "readonly", token ? "Senkron Aktif" : "3 Cihaz Eşitle");
             }
@@ -3091,7 +3305,7 @@
             type: "folder",
             title: titleVal,
             category: catVal,
-            icon: "percent",
+            icon: inferIconFromTitle(titleVal),
             teachers: []
           });
         } else if (ctx.mode === "add-playlist") {
@@ -3101,7 +3315,7 @@
             type: "playlist",
             title: titleVal,
             category: catVal,
-            icon: "book",
+            icon: inferIconFromTitle(titleVal),
             playlistId: pid,
             url: normalizePlaylistUrl(urlVal)
           });
